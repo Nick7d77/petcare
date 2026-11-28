@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0E665C">
+  <meta name="description" content="PetCare reúne servicios para mascotas, condiciones claras y seguimiento de solicitudes. Prototipo académico de desarrollo web.">
+  <title>PetCare · Servicios para mascotas</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230E665C'/%3E%3Cg fill='white'%3E%3Cellipse cx='32' cy='40' rx='15' ry='12'/%3E%3Cellipse cx='16' cy='25' rx='6' ry='8'/%3E%3Cellipse cx='29' cy='18' rx='6' ry='8'/%3E%3Cellipse cx='42' cy='20' rx='6' ry='8'/%3E%3Cellipse cx='50' cy='31' rx='5' ry='7'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script src="config.js" defer></script>
+  <script src="assets.js" defer></script>
+  <script src="model.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+  <div class="demo-strip"><div class="container demo-inner"><span><strong>Prototipo académico</strong> · Servicios y perfiles ficticios</span><button id="role-button" class="text-button" aria-haspopup="dialog">Perfil de prueba: propietario</button></div></div>
+  <header class="site-header"><div class="container header-inner">
+    <a class="brand" href="#/inicio" aria-label="PetCare, inicio"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><g fill="currentColor"><ellipse cx="24" cy="31" rx="11" ry="9"/><ellipse cx="11" cy="19" rx="4.5" ry="6" transform="rotate(-25 11 19)"/><ellipse cx="21" cy="12" rx="4.5" ry="6"/><ellipse cx="32" cy="14" rx="4.5" ry="6" transform="rotate(20 32 14)"/><ellipse cx="39" cy="24" rx="4" ry="5.5" transform="rotate(30 39 24)"/></g></svg></span><span>Pet<span class="brand-accent">Care</span></span></a>
+    <button class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="Abrir menú"><span></span><span></span><span></span></button>
+    <nav class="primary-nav" id="primary-nav" aria-label="Navegación principal">
+      <a href="#/inicio" data-nav="inicio">Inicio</a><a href="#/servicios" data-nav="servicios">Servicios</a><a href="#/reservas" data-nav="reservas">Mis reservas <span id="reservation-count" class="nav-count" hidden>0</span></a><a href="#/proyecto" data-nav="proyecto">El proyecto</a><a href="#/ayuda" data-nav="ayuda">Ayuda</a>
+    </nav>
+    <a href="#/mascotas" class="button button-small button-outline header-cta">Mis mascotas</a>
+  </div></header>
+  <div id="storage-notice" class="container" hidden></div>
+  <main id="main" tabindex="-1"><noscript><div class="container section"><h1>Bienvenido a PetCare</h1><p>Activa JavaScript para explorar los servicios y probar el seguimiento de solicitudes.</p><p>Este proyecto utiliza datos ficticios. No realiza reservas, pagos ni comunicaciones reales.</p><a href="guia.html">Consultar la guía del proyecto</a></div></noscript></main>
+  <footer class="site-footer"><div class="container footer-grid"><div><a class="brand footer-brand" href="#/inicio">PetCare</a><p>El cuidado empieza<br>con información clara.</p></div><div><h2>Explora</h2><a href="#/servicios">Servicios para mascotas</a><a href="#/reservas">Seguimiento de solicitudes</a><a href="#/ayuda">Cómo funciona</a></div><div><h2>El proyecto</h2><a href="#/proyecto">Desarrollo y demostración</a><a href="guia.html">Guía y guion del video</a><a href="petcare_codigo_fuente.zip" download>Código fuente</a></div><div><h2>Tu información</h2><p>Usa datos de prueba. Las solicitudes se guardan únicamente en este navegador.</p><a href="#/privacidad">Privacidad del prototipo</a></div></div><div class="container footer-bottom"><span>PetCare · Actividad 4 · Desarrollo web</span><span>Proyecto académico con datos ficticios. No es un servicio comercial.</span></div></footer>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <dialog id="modal" aria-labelledby="modal-title"><div id="modal-content"></div></dialog>
+</body>
+</html>

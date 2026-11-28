@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Guía del equipo para entender, probar, publicar y presentar el prototipo académico PetCare.">
+  <meta name="theme-color" content="#0E665C">
+  <title>Guía de desarrollo y entrega | PetCare</title>
+  <style>
+    :root{--green:#0E665C;--ink:#183B3C;--paper:#F6F7F5;--white:#fff;--muted:#4F6868;--line:#D5E1DD;--soft:#E5EFEB;--max:1120px}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.65}a{color:var(--green);text-underline-offset:3px}a:hover{text-decoration-thickness:2px}a:focus-visible,summary:focus-visible{outline:3px solid #D79828;outline-offset:5px;border-radius:3px}button,input,textarea{font:inherit}h1,h2,h3,p,ul,ol{margin-top:0}h1,h2,h3{line-height:1.15;letter-spacing:-.025em}h1{font-size:clamp(2.25rem,5vw,3.6rem);max-width:760px;margin-bottom:20px}h2{font-size:clamp(1.6rem,3vw,2rem);margin-bottom:22px}h3{font-size:1.13rem;margin-bottom:10px}p{margin-bottom:16px}ul,ol{padding-left:24px}li+li{margin-top:8px}code{font-family:Consolas,"Courier New",monospace;background:#EAF0ED;padding:2px 5px;border-radius:4px;font-size:.95em}pre{margin:16px 0;padding:18px 20px;background:#163C3A;color:#F6F7F5;border-radius:12px;overflow:auto;line-height:1.6;font-size:.94rem}pre code{padding:0;background:none;color:inherit}strong{font-weight:700}.skip{position:absolute;left:16px;top:-100px;padding:12px;background:white;z-index:20}.skip:focus{top:12px}.wrap{width:min(calc(100% - 48px),var(--max));margin-inline:auto}.topbar{background:var(--white);border-bottom:1px solid var(--line)}.topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:84px}.brand{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--ink);font-size:1.35rem;font-weight:700}.brand svg{width:32px;height:32px;fill:var(--green);flex:none}.toplink{font-size:.94rem;font-weight:700}.hero{padding:64px 0 48px;background:var(--white)}.eyebrow{font-size:.88rem;font-weight:700;color:var(--green);letter-spacing:.11em;text-transform:uppercase;margin-bottom:16px}.intro{font-size:1.13rem;max-width:760px;color:var(--muted)}.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}.button{display:inline-flex;align-items:center;justify-content:center;padding:12px 20px;border:1px solid var(--green);border-radius:8px;font-weight:700;text-decoration:none;background:var(--green);color:white;min-height:48px}.button.secondary{background:white;color:var(--green)}.button:hover{background:#0A544B;color:white}.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding-top:40px;padding-bottom:64px}.contents{align-self:start;position:sticky;top:24px}.contents p{font-size:.85rem;text-transform:uppercase;font-weight:700;letter-spacing:.08em;margin-bottom:14px}.contents ol{list-style:none;padding:0;margin:0}.contents li{margin:0}.contents a{display:block;padding:10px 0;border-bottom:1px solid var(--line);text-decoration:none;font-size:.94rem;line-height:1.4}.contents a:hover{text-decoration:underline}.content{min-width:0}.content section{margin-bottom:42px;padding-bottom:36px;border-bottom:1px solid var(--line)}.content section:last-child{border:0;margin-bottom:0;padding-bottom:0}.lead{font-size:1.05rem}.muted{color:var(--muted)}.note{padding:18px 20px;background:var(--soft);border-radius:10px;margin:20px 0}.note p:last-child{margin-bottom:0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:20px 0}.grid article{padding:22px;background:var(--white);border:1px solid var(--line);border-radius:12px}.grid p:last-child{margin-bottom:0}.table-wrap{overflow:auto;background:white;border:1px solid var(--line);border-radius:10px;margin:20px 0}table{border-collapse:collapse;width:100%;text-align:left;font-size:.96rem}th,td{padding:13px 15px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:.88rem;letter-spacing:.02em;background:var(--soft);font-weight:700}tbody tr:last-child td{border-bottom:0}.files td:first-child{width:140px;white-space:nowrap}.steps{counter-reset:steps;list-style:none;padding:0}.steps>li{position:relative;padding:0 0 21px 46px;margin:0}.steps>li::before{counter-increment:steps;content:counter(steps);display:grid;place-items:center;position:absolute;left:0;top:1px;width:30px;height:30px;border-radius:50%;background:var(--soft);color:var(--green);font-weight:700}.steps p{margin:5px 0 0}.timeline{list-style:none;padding:0;margin:22px 0}.timeline>li{display:grid;grid-template-columns:100px minmax(0,1fr);gap:18px;padding:17px 0;border-bottom:1px solid var(--line);margin:0}.timeline time{color:var(--green);font-size:.94rem;font-weight:700}.timeline p{margin:5px 0 0}.checklist{list-style:none;padding:0}.checklist li{position:relative;padding-left:30px}.checklist li::before{content:"";position:absolute;left:1px;top:.4em;width:15px;height:15px;border:1.5px solid var(--green);border-radius:3px}.url{overflow-wrap:anywhere}.bibliography{padding-left:21px;font-size:.94rem}.bibliography li+li{margin-top:14px}.footer{background:var(--ink);color:white;padding:28px 0}.footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}.footer p{margin:0;font-size:.94rem}.footer a{color:white}.print-tip{font-size:.9rem;color:var(--muted)}
+    @media(max-width:860px){.layout{grid-template-columns:1fr;gap:26px}.contents{position:static}.contents ol{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}.contents a{padding:10px 0}.hero{padding:42px 0 36px}.grid{gap:14px}}
+    @media(max-width:540px){.wrap{width:calc(100% - 32px)}.topbar .wrap{min-height:76px;gap:12px}.brand{font-size:1.15rem}.toplink{font-size:.86rem;text-align:right;max-width:130px}.hero{padding-top:34px}h1{font-size:2.35rem}.intro{font-size:1.04rem}.actions{flex-direction:column}.button{width:100%}.grid{grid-template-columns:1fr}.contents ol{grid-template-columns:1fr 1fr;gap:0 14px}.contents a{font-size:.88rem}.layout{padding-top:28px;padding-bottom:40px}.content section{margin-bottom:32px;padding-bottom:28px}.timeline>li{grid-template-columns:1fr;gap:5px}.files td:first-child{width:auto;white-space:normal}.table-wrap table{min-width:520px}.note{padding:16px}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+    @media print{body{background:white;font-size:10.5pt;color:#000}.wrap{width:100%;max-width:none}.topbar,.contents,.actions,.footer,.skip,.print-tip{display:none}.hero{padding:0 0 14pt;background:none}.hero h1{font-size:26pt;max-width:none}.intro{font-size:11.5pt;max-width:none}.layout{display:block;padding:0}.content section{break-inside:auto;margin-bottom:20pt;padding-bottom:16pt}.grid article,.note{break-inside:avoid;background:none}.grid{gap:14pt}.table-wrap{overflow:visible;border-radius:0}.table-wrap table{min-width:0;font-size:10pt}h2{font-size:17pt;break-after:avoid}h3{font-size:12pt;break-after:avoid}tr,.timeline>li{break-inside:avoid}a{color:#000}pre{white-space:pre-wrap;background:#f2f2f2;color:#000}pre code{color:#000}.eyebrow{color:#000}.timeline time{color:#000}}
+  </style>
+</head>
+<body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="./index.html#/proyecto" aria-label="PetCare, volver al proyecto">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="7" cy="10" rx="3.4" ry="4.5" transform="rotate(-24 7 10)"/><ellipse cx="14" cy="6.5" rx="3.3" ry="4.6"/><ellipse cx="22" cy="8" rx="3.3" ry="4.5" transform="rotate(20 22 8)"/><ellipse cx="27" cy="15" rx="3" ry="4" transform="rotate(30 27 15)"/><path d="M8.2 20.8c1.4-2.2 3.7-7 7.4-7 3.9 0 5.7 4.1 7.8 7.2 1.6 2.3 1.4 5-1 6.2-2.3 1.2-4.4-.6-6.9-.6-2.4 0-5 2.1-7.3.6-2.4-1.5-1.6-4.4 0-6.4z"/></svg>
+        PetCare
+      </a>
+      <a class="toplink" href="./index.html#/proyecto">Volver al sitio del proyecto</a>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Actividad 4 · Guía del equipo</p>
+      <h1>Guía de desarrollo y entrega</h1>
+      <p class="intro">Una referencia para comprender el código de PetCare, probar el recorrido de una reserva y preparar la publicación y el video explicativo del proyecto.</p>
+      <div class="actions">
+        <a class="button secondary" href="./petcare_codigo_fuente.zip" download>Descargar código fuente</a>
+        <a class="button secondary" href="#video">Preparar el video del equipo</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap layout">
+    <nav class="contents" aria-label="Contenido de la guía">
+      <p>En esta guía</p>
+      <ol>
+        <li><a href="#alcance">Alcance del prototipo</a></li>
+        <li><a href="#codigo">Organización del código</a></li>
+        <li><a href="#pruebas">Pruebas de funcionamiento</a></li>
+        <li><a href="#hosting">Publicación gratuita</a></li>
+        <li><a href="#video">Guion para la grabación</a></li>
+        <li><a href="#integracion">Integrar el video</a></li>
+        <li><a href="#entrega">Revisión de la entrega</a></li>
+        <li><a href="#referencias">Referencias</a></li>
+      </ol>
+    </nav>
+
+    <main id="contenido" class="content">
+      <section id="alcance" aria-labelledby="alcance-titulo">
+        <h2 id="alcance-titulo">Alcance del prototipo</h2>
+        <p class="lead">PetCare permite explorar servicios para mascotas y recorrer una solicitud de reserva desde la perspectiva del cliente y del prestador.</p>
+        <div class="grid">
+          <article>
+            <h3>Experiencia del cliente</h3>
+            <p>Catálogo de seis servicios de demostración, filtros, consulta del detalle, registro de mascotas y selección de los datos de una solicitud antes de revisarla y enviarla.</p>
+          </article>
+          <article>
+            <h3>Gestión de la solicitud</h3>
+            <p>La solicitud enviada queda pendiente. El prestador puede confirmarla o rechazarla. El recorrido incluye vencimiento, cancelación y cierre según las reglas del prototipo.</p>
+          </article>
+        </div>
+        <ul>
+          <li><strong>Vencimiento:</strong> una solicitud pendiente vence al transcurrir 12 horas sin respuesta.</li>
+          <li><strong>Cancelación:</strong> se permite cuando faltan al menos 2 horas para el servicio.</li>
+          <li><strong>Cierre:</strong> el proveedor puede marcar el servicio como realizado una vez finalizada toda su duración programada.</li>
+        </ul>
+        <div class="note">
+          <p><strong>Alcance académico.</strong> Los datos se conservan en <code>localStorage</code>, dentro del navegador utilizado. Cambiar de rol sirve para demostrar los recorridos; no autentica a una persona. El prototipo no procesa pagos reales, no envía mensajes y no comparte datos entre usuarios o dispositivos.</p>
+        </div>
+      </section>
+
+      <section id="codigo" aria-labelledby="codigo-titulo">
+        <h2 id="codigo-titulo">Organización del código</h2>
+        <p>La aplicación utiliza HTML, CSS y JavaScript. La presentación, los eventos de la interfaz y las reglas de las reservas están separados para facilitar su revisión y edición.</p>
+        <div class="table-wrap">
+          <table class="files">
+            <caption class="skip">Archivos principales de PetCare y su responsabilidad</caption>
+            <thead><tr><th scope="col">Archivo</th><th scope="col">Responsabilidad</th></tr></thead>
+            <tbody>
+              <tr><td><code>index.html</code></td><td>Estructura de la página, navegación y carga de los recursos.</td></tr>
+              <tr><td><code>styles.css</code></td><td>Colores, tipografía, componentes, estados visuales y adaptación a diferentes pantallas.</td></tr>
+              <tr><td><code>app.js</code></td><td>Presentación de las vistas, interacción con los controles, recorrido del usuario y persistencia en <code>localStorage</code>.</td></tr>
+              <tr><td><code>model.js</code></td><td>Datos y reglas de transición de las solicitudes, independientes de la presentación y del almacenamiento.</td></tr>
+              <tr><td><code>config.js</code></td><td>Configuración del proyecto, incluido el campo <code>videoUrl</code>.</td></tr>
+              <tr><td><code>assets.js</code></td><td>Recursos visuales utilizados por el prototipo.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>Identidad visual:</strong> verde <code>#0E665C</code>, texto oscuro <code>#183B3C</code>, fondo <code>#F6F7F5</code> y tipografía Arial. Al explicar el CSS, muestra dónde se definen estos valores y cómo se reutilizan.</p>
+        <h3>Ejecutarlo en tu equipo</h3>
+        <ol>
+          <li>Descarga y descomprime el código fuente.</li>
+          <li>Conserva juntos los archivos y las carpetas del sitio.</li>
+          <li>Abre <code>index.html</code> en el navegador. El prototipo estático no necesita instalar Node.js ni ejecutar una compilación.</li>
+        </ol>
+        <p class="muted">La reproducción de un video de YouTube y las referencias externas necesitan conexión a Internet. Para la evaluación, utiliza también la URL publicada: la persistencia local depende del navegador y del origen desde el que se abre el sitio.</p>
+      </section>
+
+      <section id="pruebas" aria-labelledby="pruebas-titulo">
+        <h2 id="pruebas-titulo">Pruebas de funcionamiento</h2>
+        <ol class="steps">
+          <li><strong>Explorar el catálogo.</strong><p>Aplica un filtro, comprueba que los resultados correspondan y abre el detalle de un servicio. Limpia los filtros y verifica que vuelvan a mostrarse todos.</p></li>
+          <li><strong>Registrar una mascota.</strong><p>Completa sus datos y comprueba las validaciones. Recarga la página para verificar que el registro se conserva en ese navegador.</p></li>
+          <li><strong>Crear una solicitud.</strong><p>Selecciona mascota, servicio y fecha. Revisa los datos antes de enviarla y comprueba que aparezca como pendiente.</p></li>
+          <li><strong>Simular al prestador.</strong><p>Cambia al rol de demostración correspondiente y confirma o rechaza la solicitud. Regresa a la vista del cliente y comprueba el estado.</p></li>
+          <li><strong>Revisar las reglas de tiempo.</strong><p>Comprueba en <code>model.js</code> las condiciones de 12 horas, cancelación con al menos 2 horas de anticipación y cierre por el proveedor solo después de finalizar la duración programada. Para probar vencimientos sin esperar, utiliza datos de prueba controlados y explica cualquier cambio realizado.</p></li>
+          <li><strong>Probar pantalla y teclado.</strong><p>Reduce el ancho de la ventana, recorre los controles con Tab y comprueba que los textos, botones y formularios sigan siendo utilizables.</p></li>
+        </ol>
+        <p class="muted">Documenta lo que realmente se haya probado. Una condición explicada en el código no sustituye una prueba ejecutada.</p>
+        <h3>Pruebas automatizadas del modelo</h3>
+        <p>Se ejecutaron y aprobaron <strong>12 pruebas del modelo</strong>, que comprueban fechas, antelación, vencimiento, cancelación, disponibilidad, compatibilidad, filtros, proveedores, cierre, historial e inmutabilidad de los datos.</p>
+        <p>Para repetirlas, descomprime el código fuente y ejecuta este comando desde la carpeta que contiene <code>tests</code>:</p>
+        <pre><code>node tests/model.test.cjs</code></pre>
+        <p>Node.js solo es necesario para ejecutar estas pruebas. El sitio funciona en el navegador sin Node.js. Estas comprobaciones de reglas se complementan con las pruebas visuales y de interacción indicadas arriba.</p>
+      </section>
+
+      <section id="hosting" aria-labelledby="hosting-titulo">
+        <h2 id="hosting-titulo">Publicación gratuita</h2>
+        <p>Para entregar al docente, el equipo necesita una URL que pueda abrirse sin los permisos privados del propietario del proyecto.</p>
+        <div class="note">
+          <p><strong>Dirección para la entrega:</strong> utiliza la URL pública que asigne el alojamiento del equipo. GitHub Pages ofrece una dirección bajo <code>github.io</code>; Cloudflare Pages utiliza <code>pages.dev</code>.</p>
+          <p>Comprueba el acceso desde una ventana privada. La cuenta del alojamiento debe pertenecer al equipo para conservar el control del proyecto y sus actualizaciones.</p>
+        </div>
+        <h3>Opción recomendada para carga manual: Cloudflare Pages</h3>
+        <ol class="steps">
+          <li><strong>Preparar la carpeta.</strong><p>Si abriste el paquete de publicación, conserva los archivos junto a <code>index.html</code> y carga esta carpeta. Si abriste el código fuente, publica el contenido de <code>dist/</code>. Incluye todos los archivos CSS y JavaScript.</p></li>
+          <li><strong>Crear el proyecto gratuito.</strong><p>Entra en tu cuenta de Cloudflare. En <strong>Workers &amp; Pages</strong>, elige crear una aplicación y la opción de Pages para cargar archivos mediante arrastrar y soltar.</p></li>
+          <li><strong>Cargar y publicar.</strong><p>Asigna un nombre, carga la carpeta del sitio y publica. No cargues únicamente <code>index.html</code>: necesita los recursos que lo acompañan.</p></li>
+          <li><strong>Comprobar la URL real.</strong><p>Copia la dirección <code>pages.dev</code> que aparezca en el resultado de la publicación. Ábrela en una ventana privada y prueba catálogo, reserva y navegación.</p></li>
+          <li><strong>Actualizar la entrega.</strong><p>Cuando el video esté integrado en <code>config.js</code>, realiza una nueva carga del sitio y verifica la versión publicada.</p></li>
+        </ol>
+        <p><a href="https://developers.cloudflare.com/pages/get-started/direct-upload/">Instrucciones oficiales de carga directa</a>. Cloudflare ofrece Pages gratuito sin tarjeta; el servicio tiene límites de archivos y despliegues. <a href="https://developers.cloudflare.com/pages/platform/limits/">Consultar los límites vigentes</a>.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Alternativa</th><th scope="col">Cuándo resulta útil</th><th scope="col">Aspecto a revisar</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Cloudflare Pages</strong></td><td>Publicar una carpeta sin configurar Git.</td><td>La carga directa y la conexión a Git son modalidades distintas.</td></tr>
+              <tr><td><strong>GitHub Pages</strong></td><td>Mostrar historial de cambios y contribuciones del equipo.</td><td>En GitHub Free, el repositorio del sitio debe ser público.</td></tr>
+              <tr><td><strong>Netlify Free</strong></td><td>Publicar manualmente o desde un repositorio.</td><td>El plan gratuito tiene cuotas por créditos; verifica que el proyecto esté publicado para visitantes.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Alternativa para el trabajo grupal: GitHub Pages</h3>
+        <p>Crea un repositorio público, añade el código, distribuye las tareas mediante ramas y solicitudes de incorporación, y activa Pages desde la configuración del repositorio. Conserva los cambios de cada integrante como evidencia del trabajo. PetCare se presenta aquí como un prototipo académico, sin transacciones comerciales reales.</p>
+        <p><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site">Crear un sitio en GitHub Pages</a> · <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits">Condiciones de GitHub Pages</a> · <a href="https://www.netlify.com/pricing/">Plan gratuito y condiciones de Netlify</a></p>
+      </section>
+
+      <section id="video" aria-labelledby="video-titulo">
+        <h2 id="video-titulo">Guion para la grabación del equipo</h2>
+        <p class="lead"><strong>El video está pendiente de grabación.</strong> Debe realizarlo el estudiante o el equipo y mostrar la creación aplicada de PetCare. Esta guía propone un recorrido de entre 5 y 7 minutos; esa duración es una recomendación, no un requisito adicional de la actividad.</p>
+        <p>Prepara el editor de código, una ventana del sitio y la página del alojamiento. Ensaya el recorrido con datos ficticios y explica cada acción con tus propias palabras.</p>
+        <ol class="timeline">
+          <li><time>0:00–0:35</time><div><strong>Presentar el proyecto.</strong><p>Identifiquen a los integrantes, el problema que atiende PetCare y los usuarios considerados: cliente y prestador. Muestren la maqueta de la actividad 2 y su relación con el resultado.</p></div></li>
+          <li><time>0:35–1:15</time><div><strong>Explicar el HTML.</strong><p>Abran <code>index.html</code>. Señalen la estructura semántica, la navegación, el contenido principal y la carga de CSS y JavaScript. Expliquen qué aporta esa organización.</p></div></li>
+          <li><time>1:15–2:00</time><div><strong>Explicar el CSS.</strong><p>Muestren los colores de PetCare, Arial, un componente y una regla de adaptación a pantallas pequeñas. Cambien el ancho del navegador para relacionar el código con el resultado.</p></div></li>
+          <li><time>2:00–2:45</time><div><strong>Mostrar JavaScript en acción.</strong><p>Apliquen un filtro del catálogo, abran un servicio y localicen el evento o la función correspondiente en <code>app.js</code>.</p></div></li>
+          <li><time>2:45–4:15</time><div><strong>Demostrar una solicitud completa.</strong><p>Registren una mascota, completen la solicitud, revisen el resumen y envíenla. Cambien al rol del prestador, confirmen o rechacen y comprueben el nuevo estado desde el cliente.</p></div></li>
+          <li><time>4:15–5:05</time><div><strong>Explicar datos y reglas.</strong><p>Muestren las reglas de <code>model.js</code> y la persistencia local en <code>app.js</code>. Recarguen la página, mencionen las 12 pruebas aprobadas y aclaren que los roles son simulados y que no existe un servidor de autenticación ni pagos reales.</p></div></li>
+          <li><time>5:05–6:10</time><div><strong>Mostrar la publicación.</strong><p>Enseñen la carpeta utilizada y el resultado de publicar en el hosting gratuito. Abran la URL pública en una ventana privada y prueben la adaptación móvil y un control con teclado.</p></div></li>
+          <li><time>6:10–6:40</time><div><strong>Cerrar con una evaluación.</strong><p>Expliquen qué se cumplió respecto de la maqueta, una dificultad resuelta y qué faltaría para una versión con usuarios y datos compartidos. Identifiquen los aportes reales del equipo.</p></div></li>
+        </ol>
+        <p>Para compartir la grabación, YouTube permite visibilidad <strong>Oculto</strong>: una persona con el enlace puede verla sin una cuenta de Google. El enlace también puede reenviarse. <a href="https://support.google.com/youtube/answer/157177?hl=es">Consultar la explicación oficial de visibilidad</a>.</p>
+      </section>
+
+      <section id="integracion" aria-labelledby="integracion-titulo">
+        <h2 id="integracion-titulo">Integrar el video en PetCare</h2>
+        <ol>
+          <li>Graba y sube el video propio del equipo a YouTube.</li>
+          <li>Configura su visibilidad para que el docente pueda verlo y conserva habilitada la inserción.</li>
+          <li>Copia la URL real del video y abre <code>config.js</code> en el editor.</li>
+          <li>Busca el campo <code>videoUrl</code> y pega la URL entre las comillas, conservando la sintaxis del archivo.</li>
+          <li>Guarda, vuelve a publicar el sitio y comprueba que el reproductor cargue en la sección del proyecto.</li>
+        </ol>
+        <pre><code>// En config.js, sustituye el valor vacío por la URL real del video.
+videoUrl: ""</code></pre>
+        <p>Entrega también esa URL por separado, tal como solicita la actividad. No sustituyas la grabación del equipo por un tutorial ajeno. <a href="https://support.google.com/youtube/answer/171780?hl=es">Ayuda oficial para insertar videos de YouTube</a>.</p>
+      </section>
+
+      <section id="entrega" aria-labelledby="entrega-titulo">
+        <h2 id="entrega-titulo">Revisión antes de entregar</h2>
+        <ul class="checklist">
+          <li>El sitio conserva la temática, las decisiones visuales y el alcance de la maqueta del equipo.</li>
+          <li>Los contenidos pertenecen a PetCare y no quedan textos de plantillas.</li>
+          <li>La URL del hosting gratuito abre desde una ventana privada sin permisos del propietario.</li>
+          <li>Se comprobaron las funciones principales y la visualización en pantalla pequeña.</li>
+          <li>El video real explica el proceso y demuestra el sitio; su enlace es accesible.</li>
+          <li>El video aparece integrado dentro del sitio después de actualizar <code>config.js</code> y publicar.</li>
+          <li>Los integrantes y sus aportes están correctamente identificados en la entrega.</li>
+          <li>El equipo conserva una copia del código fuente y de la maqueta.</li>
+        </ul>
+        <p><strong>Datos para la entrega:</strong></p>
+        <p>Integrantes: ________________________________________________<br>URL pública del sitio: _______________________________________<br>URL del video del equipo: ___________________________________</p>
+        <p class="print-tip">Puedes imprimir esta guía o guardarla como PDF desde la opción de impresión del navegador.</p>
+      </section>
+
+      <section id="referencias" aria-labelledby="referencias-titulo">
+        <h2 id="referencias-titulo">Referencias</h2>
+        <h3>Documentación técnica</h3>
+        <ul>
+          <li><a href="https://developers.cloudflare.com/pages/get-started/direct-upload/">Cloudflare Pages: Direct Upload</a>.</li>
+          <li><a href="https://developers.cloudflare.com/pages/platform/limits/">Cloudflare Pages: Limits</a>.</li>
+          <li><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site">GitHub Docs: Creating a GitHub Pages site</a>.</li>
+          <li><a href="https://www.netlify.com/pricing/">Netlify: Pricing and plans</a>.</li>
+          <li><a href="https://support.google.com/youtube/answer/157177?hl=es">YouTube: configuración de privacidad</a> e <a href="https://support.google.com/youtube/answer/171780?hl=es">inserción de videos</a>.</li>
+        </ul>
+        <h3>Bibliografía de la guía del curso</h3>
+        <p class="muted">Referencias suministradas en el enunciado de la actividad. Se conservan como bibliografía indicada por el curso; no se afirma haber consultado sus textos íntegros.</p>
+        <ul class="bibliography">
+          <li>Hawley, Todd. (2012). “The Complete Idiot’s Guide to HTML5 and CSS3.” <em>Technical Communication, 59</em>(3), 246.</li>
+          <li>Houser, Alan. (2014). “How HTML5, CSS3, and Javascript Are Changing the Web.” <em>Intercom, 61</em>(4), 9–11.</li>
+          <li>Deaton, Mary. (2008). “Stylin’ with CSS: A Designer’s Guide.” <em>Technical Communication, 55</em>(1), 78–79.</li>
+          <li>Gordon, Rachel Singer. (2003). “HTML for the World Wide Web with XHTML and CSS/Professional Web Design/Design Your Own Home Page... (Book).” <em>Library Journal, 128</em>(2), 111.</li>
+          <li>Owens, David. (2003). “Building Enhanced HTML Help With DHTML &amp; CSS (Book).” <em>IEEE Transactions on Professional Communication, 46</em>(1), 68.</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <footer class="footer">
+    <div class="wrap"><p><strong>PetCare</strong> · Prototipo académico</p><p><a href="./index.html#/proyecto">Volver al proyecto</a> · <a href="./petcare_codigo_fuente.zip" download>Código fuente</a></p></div>
+  </footer>
+</body>
+</html>
