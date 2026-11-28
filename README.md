@@ -42,6 +42,4 @@ Las pruebas verifican los límites de antelación, vencimiento y cancelación, l
 
 Los servicios, proveedores, mascotas, precios y zonas son ficticios. El cambio de perfil sirve para demostrar las pantallas; no implementa autenticación ni permisos de servidor. Los registros se guardan en el almacenamiento local del navegador y no se sincronizan entre dispositivos. No se realizan reservas, pagos, correos ni comunicaciones reales.
 
-## Video pendiente
 
-El equipo debe grabar su explicación de la creación del sitio y agregar la URL de YouTube en `videoUrl`, dentro de `config.js`. Después debe volver a publicar los archivos. El [apartado de video de la guía](guia.html#video) incluye el guion y los pasos. Actualmente esa URL está vacía; no se incorpora una grabación ficticia.
