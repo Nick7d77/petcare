@@ -31,7 +31,7 @@
   ]);
   // Editable seed, not a record of past transitions. The release owner may update
   // these statuses only after checking the corresponding evidence in GitHub.
-  const INITIAL_STATUSES = Object.freeze({ 1: 'todo', 2: 'todo', 3: 'todo', 4: 'todo', 5: 'todo', 6: 'todo' });
+  const INITIAL_STATUSES = Object.freeze({ 1: 'done', 2: 'done', 3: 'done', 4: 'done', 5: 'todo', 6: 'todo' });
 
   function initialState() {
     return { version: 1, items: ITEMS.map(function (item) {
@@ -295,7 +295,7 @@
         const title = element('h3');
         title.id = 'column-' + column.id;
         const count = element('span', 'kanban-column-count', String(current.byStatus[column.id]));
-        count.setAttribute('aria-label', current.byStatus[column.id] + ' tarjetas');
+        count.setAttribute('aria-label', current.byStatus[column.id] + (current.byStatus[column.id] === 1 ? ' tarjeta' : ' tarjetas'));
         title.append(doc.createTextNode(column.label), count);
         heading.append(title, element('p', '', column.hint));
         section.append(heading);

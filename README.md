@@ -83,9 +83,11 @@ node tests/model.test.cjs
 
 Las nuevas pruebas cubren fecha y filtros AND, límite exacto de 24 horas, ocupación total y duración, liberación de capacidad, reintentos después de serializar, cambios de datos, reservas terminales, validación del identificador y cancelación por actor. También comprueban el límite exacto de 2 horas, motivos obligatorios, rechazo de proveedores ajenos e inmutabilidad. Node.js solo se necesita para estas pruebas; el sitio estático funciona sin instalarlo.
 
-### Interfaz 4.2: verificación pendiente de registrar
+### Interfaz 4.2: verificación realizada
 
-La integración se revisó mediante lectura de código. Falta incorporar la ejecución en navegador de esta versión: continuidad de fecha y borrador, envío repetido, cancelación del proveedor, regresión y adaptación. No se atribuyen a la 4.2 las pruebas de interfaz de una publicación anterior.
+En Chrome se comprobó búsqueda combinada por fecha, conservación del día al abrir el detalle y cambio de fecha tras un borrador; doble clic con una sola solicitud PENDIENTE; persistencia al recargar; cancelación por el proveedor con motivo y actor visibles; WIP, bloqueo, teclado y persistencia del tablero. Catálogo y tablero no presentaron desbordamiento horizontal en tres marcos: anchos exteriores 360, 768 y 1440 px, con áreas interiores 358, 766 y 1438 px por sus bordes. No se ensayaron dispositivos físicos ni se realizaron sesiones con participantes.
+
+El tablero tiene **8/8 pruebas aprobadas**; junto con las 27 del modelo son **35/35**. Consulta [el registro de evidencias](evidencias.md). Los casos técnicos no sustituyen la validación con usuarios.
 
 Como antecedente, la **4.1** registró el recorrido de solicitud, persistencia, confirmación, suspensión/reactivación y cancelación, además de marcos de 360, 768 y 1440 px. Esa evidencia histórica no sustituye la comprobación de las nuevas pantallas ni una evaluación completa de accesibilidad.
 
