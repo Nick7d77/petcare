@@ -33,6 +33,7 @@
       <h1>Guía de desarrollo y entrega</h1>
       <p class="intro">Una referencia para comprender el código de PetCare, probar el recorrido de una reserva y preparar la publicación y el video explicativo del proyecto.</p>
       <div class="actions">
+        <a class="button" href="https://petcare-servicios-actividad4.diegokamael.chatgpt.site/PetCare_Actividad_4.zip" download>Descargar paquete para publicar</a>
         <a class="button secondary" href="./petcare_codigo_fuente.zip" download>Descargar código fuente</a>
         <a class="button secondary" href="#video">Preparar el video del equipo</a>
       </div>
@@ -100,7 +101,7 @@
         <ol>
           <li>Descarga y descomprime el código fuente.</li>
           <li>Conserva juntos los archivos y las carpetas del sitio.</li>
-          <li>Abre <code>index.html</code> en el navegador. El prototipo estático no necesita instalar Node.js ni ejecutar una compilación.</li>
+          <li>Utiliza la URL pública o un servidor HTTP local. Por ejemplo, ejecuta <code>python3 -m http.server 8000</code> en la carpeta que contiene <code>index.html</code> y abre <code>http://localhost:8000</code>. No se requiere compilación. La persistencia con <code>file://</code> depende del navegador.</li>
         </ol>
         <p class="muted">La reproducción de un video de YouTube y las referencias externas necesitan conexión a Internet. Para la evaluación, utiliza también la URL publicada: la persistencia local depende del navegador y del origen desde el que se abre el sitio.</p>
       </section>
@@ -117,7 +118,7 @@
         </ol>
         <p class="muted">Documenta lo que realmente se haya probado. Una condición explicada en el código no sustituye una prueba ejecutada.</p>
         <h3>Pruebas automatizadas del modelo</h3>
-        <p>Se ejecutaron y aprobaron <strong>12 pruebas del modelo</strong>, que comprueban fechas, antelación, vencimiento, cancelación, disponibilidad, compatibilidad, filtros, proveedores, cierre, historial e inmutabilidad de los datos.</p>
+        <p>Se ejecutaron y aprobaron <strong>15 pruebas del modelo</strong>, que comprueban fechas, antelación, vencimiento, cancelación, disponibilidad, compatibilidad, filtros, proveedores, cierre, historial e inmutabilidad de los datos.</p>
         <p>Para repetirlas, descomprime el código fuente y ejecuta este comando desde la carpeta que contiene <code>tests</code>:</p>
         <pre><code>node tests/model.test.cjs</code></pre>
         <p>Node.js solo es necesario para ejecutar estas pruebas. El sitio funciona en el navegador sin Node.js. Estas comprobaciones de reglas se complementan con las pruebas visuales y de interacción indicadas arriba.</p>
@@ -132,7 +133,7 @@
         </div>
         <h3>Opción recomendada para carga manual: Cloudflare Pages</h3>
         <ol class="steps">
-          <li><strong>Preparar la carpeta.</strong><p>Si abriste el paquete de publicación, conserva los archivos junto a <code>index.html</code> y carga esta carpeta. Si abriste el código fuente, publica el contenido de <code>dist/</code>. Incluye todos los archivos CSS y JavaScript.</p></li>
+          <li><strong>Preparar la carpeta.</strong><p>Descarga <a href="https://petcare-servicios-actividad4.diegokamael.chatgpt.site/PetCare_Actividad_4.zip" download>PetCare_Actividad_4.zip</a>, el paquete de publicación con <code>index.html</code> en su raíz. Puedes cargar ese ZIP o descomprimirlo y cargar la carpeta que contiene <code>index.html</code>. El archivo separado <a href="./petcare_codigo_fuente.zip" download>petcare_codigo_fuente.zip</a> conserva el código y las pruebas para estudiar y editar el proyecto.</p></li>
           <li><strong>Crear el proyecto gratuito.</strong><p>Entra en tu cuenta de Cloudflare. En <strong>Workers &amp; Pages</strong>, elige crear una aplicación y la opción de Pages para cargar archivos mediante arrastrar y soltar.</p></li>
           <li><strong>Cargar y publicar.</strong><p>Asigna un nombre, carga la carpeta del sitio y publica. No cargues únicamente <code>index.html</code>: necesita los recursos que lo acompañan.</p></li>
           <li><strong>Comprobar la URL real.</strong><p>Copia la dirección <code>pages.dev</code> que aparezca en el resultado de la publicación. Ábrela en una ventana privada y prueba catálogo, reserva y navegación.</p></li>
@@ -156,7 +157,7 @@
 
       <section id="video" aria-labelledby="video-titulo">
         <h2 id="video-titulo">Guion para la grabación del equipo</h2>
-        <p class="lead"><strong>El video está pendiente de grabación.</strong> Debe realizarlo el estudiante o el equipo y mostrar la creación aplicada de PetCare. Esta guía propone un recorrido de entre 5 y 7 minutos; esa duración es una recomendación, no un requisito adicional de la actividad.</p>
+        <p class="lead"><strong>Ya está disponible una demostración visual de 4:24, sin voz.</strong> Es un montaje de capturas reales con textos explicativos. La sustentación propia del equipo y los resultados de las pruebas con participantes deben completarse. <a href="./#/proyecto">Ver demostración</a> · <a href="./documentacion.html">Documentación actualizada</a>. Esta guía propone un recorrido de entre 5 y 7 minutos; esa duración es una recomendación, no un requisito adicional de la actividad.</p>
         <p>Prepara el editor de código, una ventana del sitio y la página del alojamiento. Ensaya el recorrido con datos ficticios y explica cada acción con tus propias palabras.</p>
         <ol class="timeline">
           <li><time>0:00–0:35</time><div><strong>Presentar el proyecto.</strong><p>Identifiquen a los integrantes, el problema que atiende PetCare y los usuarios considerados: cliente y prestador. Muestren la maqueta de la actividad 2 y su relación con el resultado.</p></div></li>
@@ -164,7 +165,7 @@
           <li><time>1:15–2:00</time><div><strong>Explicar el CSS.</strong><p>Muestren los colores de PetCare, Arial, un componente y una regla de adaptación a pantallas pequeñas. Cambien el ancho del navegador para relacionar el código con el resultado.</p></div></li>
           <li><time>2:00–2:45</time><div><strong>Mostrar JavaScript en acción.</strong><p>Apliquen un filtro del catálogo, abran un servicio y localicen el evento o la función correspondiente en <code>app.js</code>.</p></div></li>
           <li><time>2:45–4:15</time><div><strong>Demostrar una solicitud completa.</strong><p>Registren una mascota, completen la solicitud, revisen el resumen y envíenla. Cambien al rol del prestador, confirmen o rechacen y comprueben el nuevo estado desde el cliente.</p></div></li>
-          <li><time>4:15–5:05</time><div><strong>Explicar datos y reglas.</strong><p>Muestren las reglas de <code>model.js</code> y la persistencia local en <code>app.js</code>. Recarguen la página, mencionen las 12 pruebas aprobadas y aclaren que los roles son simulados y que no existe un servidor de autenticación ni pagos reales.</p></div></li>
+          <li><time>4:15–5:05</time><div><strong>Explicar datos y reglas.</strong><p>Muestren las reglas de <code>model.js</code> y la persistencia local en <code>app.js</code>. Recarguen la página, mencionen las 15 pruebas aprobadas y aclaren que los roles son simulados y que no existe un servidor de autenticación ni pagos reales.</p></div></li>
           <li><time>5:05–6:10</time><div><strong>Mostrar la publicación.</strong><p>Enseñen la carpeta utilizada y el resultado de publicar en el hosting gratuito. Abran la URL pública en una ventana privada y prueben la adaptación móvil y un control con teclado.</p></div></li>
           <li><time>6:10–6:40</time><div><strong>Cerrar con una evaluación.</strong><p>Expliquen qué se cumplió respecto de la maqueta, una dificultad resuelta y qué faltaría para una versión con usuarios y datos compartidos. Identifiquen los aportes reales del equipo.</p></div></li>
         </ol>
@@ -172,7 +173,7 @@
       </section>
 
       <section id="integracion" aria-labelledby="integracion-titulo">
-        <h2 id="integracion-titulo">Integrar el video en PetCare</h2>
+        <h2 id="integracion-titulo">Incorporar la sustentación del equipo</h2><p>El reproductor ya utiliza el MP4 de apoyo indicado en <code>videoFile</code>. Un enlace real en <code>videoUrl</code> permite reemplazarlo por la presentación del equipo. Completen primero las pruebas con participantes y expliquen sus resultados sin atribuirles los hallazgos de pruebas técnicas.</p>
         <ol>
           <li>Graba y sube el video propio del equipo a YouTube.</li>
           <li>Configura su visibilidad para que el docente pueda verlo y conserva habilitada la inserción.</li>

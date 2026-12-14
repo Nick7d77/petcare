@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Alcance, diseño, flujos y verificación del MVP académico de PetCare.">
+  <title>Documentación del MVP · PetCare</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .doc-nav{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 0;border-bottom:1px solid #dce5df}.doc-nav a{font-weight:700}.doc-main{max-width:960px;margin:auto;padding:44px 24px 80px}.doc-main h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1}.doc-main h2{font-size:1.7rem;margin-top:48px}.doc-main h3{margin-top:28px}.doc-main p,.doc-main li,.doc-main td,.doc-main th{line-height:1.65}.doc-main table{width:100%;border-collapse:collapse;font-size:.95rem;margin:20px 0}.doc-main td,.doc-main th{border:1px solid #dce5df;padding:12px;text-align:left;vertical-align:top}.doc-main th{background:#eef4f0}.doc-main figure{margin:24px 0;padding:18px;background:#f6f7f5;border:1px solid #dce5df;border-radius:12px}.doc-main img{display:block;max-width:100%;max-height:790px;margin:auto}.doc-main figcaption{margin-top:12px;font-size:.9rem}.doc-main .table-wrap{overflow-x:auto}.doc-main code{overflow-wrap:anywhere}.doc-toc{display:flex;flex-wrap:wrap;gap:12px 20px;list-style:none;padding:0}.doc-note{border-left:4px solid #0e665c;padding:16px 20px;background:#f0f6f2}.doc-main .button-row{margin:22px 0}@media print{.doc-nav,.doc-toc,.button-row{display:none}.doc-main{padding:0;max-width:none}.doc-main h2{break-after:avoid}tr,figure{break-inside:avoid}a{color:inherit}}
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#contenido">Ir al contenido</a>
+<main class="doc-main" id="contenido">
+  <nav class="doc-nav" aria-label="Navegación de documentación"><a href="./">PetCare</a><a href="./#/proyecto">Volver al proyecto</a></nav>
+  <p class="eyebrow" style="margin-top:36px">Implementación y validación · Versión 4.1</p>
+  <h1>Una solicitud clara,<br>de principio a fin.</h1>
+  <p>PetCare es un MVP académico para explorar servicios para mascotas, solicitar un horario y comprender la respuesta del proveedor. Esta página resume la implementación revisada el 13 de diciembre de 2026. El informe académico completo desarrolla la ERS, las historias y la trazabilidad en Word y PDF.</p>
+  <div class="doc-note"><strong>Alcance de la demostración.</strong> Los servicios, precios, mascotas y proveedores son ficticios. Los datos permanecen en este navegador; los perfiles representan escenarios de uso. Las pruebas técnicas ya realizadas se distinguen de las pruebas con participantes, todavía pendientes.</div>
+  <div class="button-row"><a class="button" href="petcare_codigo_fuente.zip" download>Descargar código</a><a class="button button-outline" href="PetCare_Plantilla_Usabilidad.csv" download>Plantilla de usabilidad</a><a class="text-button" href="./#/proyecto">Ver video de apoyo</a></div>
+  <nav aria-label="Secciones"><ul class="doc-toc"><li><a href="#alcance">Alcance</a></li><li><a href="#flujo">User Flow</a></li><li><a href="#journey">Journey</a></li><li><a href="#diseno">Diseño</a></li><li><a href="#agil">Iteración y backlog</a></li><li><a href="#pruebas">Pruebas</a></li><li><a href="#referencias">Referencias</a></li></ul></nav>
+
+  <section id="alcance"><h2>1. Problema, objetivo y alcance</h2>
+  <p>La propuesta parte de una hipótesis: la información dispersa sobre atención de mascotas dificulta comparar condiciones y conocer si una solicitud fue aceptada. El objetivo del incremento es hacer observable una tarea completa: encontrar un servicio compatible, pedir un horario y seguir su estado. La hipótesis todavía requiere entrevistas y evaluación con usuarios representativos.</p>
+  <div class="table-wrap"><table><thead><tr><th>Necesidad o historia</th><th>Respuesta implementada</th><th>Límite actual</th></tr></thead><tbody>
+    <tr><td>Encontrar un servicio</td><td>Catálogo y filtros combinables por texto, categoría, especie, zona y precio máximo.</td><td>Seis servicios ficticios; sin búsqueda por fecha en el catálogo.</td></tr>
+    <tr><td>Comprender la oferta</td><td>Detalle con precio, duración, condiciones, especies y tamaños.</td><td>Sin validación comercial de proveedores.</td></tr>
+    <tr><td>Solicitar y revisar</td><td>Mascota, horario, aceptación, resumen y envío con estado PENDIENTE.</td><td>Antelación mínima de 24 horas y capacidad evaluada solo en los datos locales.</td></tr>
+    <tr><td>Responder como proveedor</td><td>Aceptar o rechazar antes de vencer; el rechazo exige motivo.</td><td>Perfil de prueba; no autentica una persona.</td></tr>
+    <tr><td>Dar seguimiento</td><td>Detalle de reserva, condiciones conservadas e historial local.</td><td>No hay avisos por correo ni datos compartidos entre equipos.</td></tr>
+    <tr><td>Cancelar</td><td>Confirmación, motivo y margen mínimo de dos horas.</td><td>Acción del propietario; otras políticas y canales de contacto quedan pendientes.</td></tr>
+    <tr><td>Administrar una excepción</td><td>Suspender oculta la oferta, rechaza pendientes y conserva confirmadas con alerta.</td><td>Moderación local; sin control de acceso de servidor.</td></tr>
+  </tbody></table></div>
+  <h3>Datos y arquitectura</h3><p>HTML organiza la interfaz; CSS define los componentes; <code>app.js</code> gestiona vistas, eventos y almacenamiento; <code>model.js</code> concentra reglas de negocio. <code>localStorage</code> mantiene los datos entre recargas dentro del mismo origen y perfil del navegador. Borrar los datos del sitio los elimina. La aplicación debe abrirse por HTTP; el comportamiento de almacenamiento con <code>file://</code> no es uniforme. Véase <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage">MDN sobre localStorage</a>.</p>
+  <p>La reserva conserva copias del servicio, precio, duración, condiciones y mascota aceptados. El vencimiento se evalúa al interactuar, cargar la aplicación y periódicamente mientras la página permanece abierta; no existe un proceso de servidor funcionando con el navegador cerrado. La idempotencia robusta y la exclusión concurrente entre equipos quedan en el backlog.</p></section>
+
+  <section id="flujo"><h2>2. User Flow y estados</h2><p>El recorrido ofrece una revisión antes de enviar y diferencia expresamente una solicitud pendiente de una cita confirmada. Los errores muestran cómo corregir el dato o escoger otra franja.</p>
+  <figure><img src="user_flow.svg" alt="Flujo: explorar, filtrar, ver detalle, seleccionar mascota y horario, validar y revisar, enviar pendiente, recibir respuesta y seguir el estado."><figcaption>User Flow actualizado según la implementación.</figcaption></figure>
+  <figure><img src="estados.svg" alt="Estados de una reserva: pendiente puede confirmarse, rechazarse, vencer o cancelarse; confirmada puede cancelarse o marcarse realizada después de terminar."><figcaption>Transiciones del modelo. Las solicitudes pendientes vencen a las doce horas; el cierre requiere haber terminado la duración programada.</figcaption></figure></section>
+
+  <section id="journey"><h2>3. Customer Journey Map</h2><p>Las emociones de esta tabla son hipótesis de diseño; no son testimonios ni resultados de entrevistas.</p>
+  <div class="table-wrap"><table><thead><tr><th>Etapa</th><th>Necesidad y emoción hipotética</th><th>Respuesta del MVP</th><th>Qué observar con usuarios</th></tr></thead><tbody>
+    <tr><td>Descubrir</td><td>Encontrar una opción; curiosidad.</td><td>Catálogo, categorías y filtros.</td><td>Comprensión de los filtros y de la oferta.</td></tr>
+    <tr><td>Comparar</td><td>Evitar sorpresas; incertidumbre.</td><td>Precio, duración y condiciones visibles.</td><td>Identificación de precio total y restricciones.</td></tr>
+    <tr><td>Solicitar</td><td>Revisar mascota y horario; expectativa.</td><td>Formulario, resumen y aviso de pendiente.</td><td>Si el usuario cree que enviar ya confirma.</td></tr>
+    <tr><td>Esperar</td><td>Conocer la respuesta; inquietud.</td><td>Estado, plazo y consulta de reservas.</td><td>Cómo encuentra el estado y explica el plazo.</td></tr>
+    <tr><td>Resolver</td><td>Recuperarse de un cambio; alivio o frustración.</td><td>Motivos, cancelación y alternativas de búsqueda.</td><td>Comprensión de acciones y conservación del historial.</td></tr>
+  </tbody></table></div></section>
+
+  <section id="diseno"><h2>4. Prototipo, estilos y Design Thinking</h2><p>La Actividad 2 aporta la estructura, la tipografía Arial, las tarjetas, los formularios y la distinción de estados. Sus wireframes están en escala de grises. La versión web existente evolucionó hacia verde petróleo; esa evolución se documenta sin atribuirla al wireframe original.</p>
+  <p><strong>Guía visual:</strong> verde principal <code>#0E665C</code>, texto oscuro <code>#183B3C</code>, fondo <code>#F6F7F5</code> y Arial. Cada tarea tiene una acción principal. Los estados incluyen texto además de color; los campos tienen etiquetas y los errores se muestran cerca del formulario.</p>
+  <div class="table-wrap"><table><thead><tr><th>Herramienta</th><th>Decisión que orientó</th><th>Validación pendiente</th></tr></thead><tbody>
+    <tr><td>Personas y mapa de empatía propuestos</td><td>Priorizar claridad para propietario y proveedor.</td><td>Entrevistas que confirmen necesidades.</td></tr>
+    <tr><td>Definición del problema</td><td>Concentrar el MVP en buscar, solicitar y seguir.</td><td>Comprobar relevancia del problema.</td></tr>
+    <tr><td>Ideación y priorización</td><td>Incluir revisión y seguimiento antes que pagos y chat.</td><td>Comparar valor percibido de alternativas.</td></tr>
+    <tr><td>Wireframe y User Flow</td><td>Conservar navegación y estados explícitos.</td><td>Observar desvíos y confusiones.</td></tr>
+    <tr><td>Journey y prueba de usabilidad</td><td>Preparar tareas y criterios de mejora.</td><td>Ejecutar sesiones y ajustar con evidencia.</td></tr>
+  </tbody></table></div><p>La documentación identifica el impacto de estas herramientas sin afirmar que se realizaron entrevistas o talleres que no están acreditados.</p></section>
+
+  <section id="agil"><h2>5. Iteración, retrospectiva y backlog</h2><p>La iteración actual revisó una implementación existente y corrigió tres riesgos concretos. No se presenta como un sprint grupal ni acredita reuniones o aportes individuales.</p>
+  <div class="table-wrap"><table><thead><tr><th>Hallazgo técnico</th><th>Mejora aplicada</th><th>Evidencia</th></tr></thead><tbody>
+    <tr><td>Oferta inactiva podía aparecer en resultados.</td><td>Excluir servicios pausados y proveedores suspendidos.</td><td>Prueba del modelo y cambio de catálogo al suspender.</td></tr>
+    <tr><td>Efectos de suspensión requerían coherencia por estado.</td><td>Rechazar pendientes con motivo; mantener confirmadas con alerta; no reabrir historia al reactivar.</td><td>Prueba del modelo y recorrido visual de confirmada.</td></tr>
+    <tr><td>Las condiciones debían conservar el acuerdo original.</td><td>Guardar una copia independiente y mostrarla en la reserva.</td><td>Prueba de modificación posterior y comprobación de persistencia.</td></tr>
+  </tbody></table></div>
+  <p><strong>Retrospectiva técnica:</strong> separar modelo y presentación facilitó corregir reglas y comprobarlas. Los artefactos anteriores ayudaron a detectar qué era alcance original y qué permanecía parcial. La siguiente iteración debe partir de observaciones humanas y de pruebas de accesibilidad, con responsables y fechas acordados realmente por el equipo.</p>
+  <ol><li>Completar pruebas con cinco propietarios y dos proveedores; registrar problemas, mejoras y repetición.</li><li>Revisar teclado, contraste, tecnologías de asistencia y compatibilidad entre navegadores.</li><li>Implementar autenticación, permisos y persistencia compartida si se amplía a un piloto real.</li><li>Añadir idempotencia y exclusión concurrente de horarios en servidor.</li><li>Evaluar avisos, agenda editable, búsqueda por fecha y moderación completa.</li></ol></section>
+
+  <section id="pruebas"><h2>6. Pruebas y validación</h2><h3>Resultados técnicos comprobados</h3><p><strong>15 de 15 pruebas del modelo aprobadas.</strong> Cubren fechas de Bogotá, antelación, vencimiento, cancelación, capacidad, compatibilidad, filtros, suspensión, estados terminales, mascotas y copias independientes. Se pueden repetir con <code>node tests/model.test.cjs</code> desde el código descargado.</p>
+  <p>En el navegador se comprobó catálogo, filtro, formulario, revisión, creación PENDIENTE, persistencia al recargar, aceptación a CONFIRMADA, suspensión con alerta, reactivación y cancelación con motivo. Se ensayaron marcos de 360, 768 y 1440 px sin desbordamiento horizontal del documento observado. Son marcos técnicos en Chrome; no se atribuyen a dispositivos físicos ni a una evaluación completa de accesibilidad.</p>
+  <h3>Pruebas con usuarios: por realizar</h3><p>El protocolo propone cinco propietarios y dos proveedores. Se solicitará consentimiento y se usarán datos ficticios. La plantilla registra resultado, tiempo, ayudas, errores, facilidad percibida, observación, gravedad, mejora y repetición. Los resultados están vacíos.</p>
+  <div class="table-wrap"><table><thead><tr><th>Tarea</th><th>Perfil</th><th>Acción</th></tr></thead><tbody>
+    <tr><td>UT-01</td><td>Propietario</td><td>Encontrar una opción compatible e identificar precio y duración.</td></tr>
+    <tr><td>UT-02</td><td>Propietario</td><td>Solicitar un horario, revisar y explicar el estado inicial.</td></tr>
+    <tr><td>UT-03</td><td>Propietario</td><td>Consultar una reserva y cancelarla dentro del margen permitido.</td></tr>
+    <tr><td>UT-04</td><td>Proveedor</td><td>Aceptar una solicitud pendiente y explicar el resultado.</td></tr>
+    <tr><td>UT-05</td><td>Proveedor</td><td>Rechazar otra solicitud con un motivo y explicar el resultado.</td></tr>
+  </tbody></table></div><p>Se conserva como meta que cuatro de cinco propietarios completen búsqueda y solicitud sin ayuda en un máximo de 180 segundos y distingan los estados; los dos proveedores deben decidir correctamente en un máximo de 120 segundos. Son criterios del estudio, no resultados alcanzados.</p>
+  <p>El video de apoyo muestra evidencia técnica. El equipo debe añadir su sustentación y los resultados reales de usabilidad después de ejecutar el protocolo. La transcripción facilita preparar esa narración.</p></section>
+
+  <section id="referencias"><h2>Referencias de apoyo</h2><ul>
+    <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage">MDN Web Docs: localStorage</a>.</li>
+    <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API/Using_the_Web_Storage_API">MDN Web Docs: uso de Web Storage</a>.</li>
+    <li><a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Form_validation">MDN Web Docs: validación de formularios</a>.</li>
+    <li><a href="https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository">Pro Git: registro de cambios</a>.</li>
+    <li><a href="https://ixdf.org/literature/article/5-stages-in-the-design-thinking-process">Interaction Design Foundation: etapas de Design Thinking</a>.</li>
+    <li><a href="https://ixdf.org/literature/topics/usability-testing">Interaction Design Foundation: pruebas de usabilidad</a>.</li>
+  </ul><p>Fuentes internas: Actividad 1 (planificación y ERS), Actividad 2 (wireframes) y código de PetCare. El informe académico incorpora sus referencias completas y las matrices de los 18 requisitos funcionales, 12 no funcionales y 14 historias.</p></section>
+  <p style="margin-top:44px"><a href="./#/servicios">Probar el catálogo</a> · <a href="./#/proyecto">Volver al proyecto</a></p>
+</main>
+</body>
+</html>

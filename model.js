@@ -40,9 +40,9 @@
   function clean(value) { return typeof value === 'string' ? value.trim() : ''; }
   function finiteNow(now) { return Number.isFinite(Number(now)); }
   function fail(state, error) { return { ok: false, state: state, error: error }; }
-  function withAudit(state, type, entityId, message, now) {
+  function withAudit(state, type, entityId, message, now, details = {}) {
     return Object.assign({}, state, {
-      audit: (state.audit || []).concat({ id: id('a', now), at: Number(now), type: type, entityId: entityId, message: message })
+      audit: (state.audit || []).concat(Object.assign({ id: id('a', now), at: Number(now), type: type, entityId: entityId, message: message }, details))
     });
   }
 
@@ -131,6 +131,7 @@
     function selected(value) { return value != null && value !== '' && !['all', 'todos', 'todas'].includes(normalize(value)); }
     const hasMax = filters.maxPrice !== '' && filters.maxPrice != null && Number.isFinite(Number(filters.maxPrice));
     return services.map(function (s) { return serviceFor(s.id, state); }).filter(function (s) {
+      if (!s.active) return false;
       if (selected(filters.category) && s.category !== filters.category) return false;
       if (selected(filters.species) && !s.species.includes(filters.species)) return false;
       if (selected(filters.zone) && s.zone !== filters.zone) return false;
@@ -195,6 +196,7 @@
     const reservation = {
       id: id('r', now), serviceId: service.id, serviceName: service.name,
       price: service.price, duration: service.duration, provider: service.provider, providerId: service.providerId,
+      conditions: copy(service.conditions),
       petId: pet.id, petName: pet.name, petSpecies: pet.species, petSize: pet.size,
       date: input.date, time: input.time, start: start, end: end,
       createdAt: Number(now), expiresAt: Number(now) + 12 * HOUR, updatedAt: Number(now),
@@ -280,14 +282,42 @@
     next = withAudit(next, 'MASCOTA_ARCHIVADA', pet.id, 'Se archivó la ficha de ' + pet.name + '.', now);
     return { ok: true, state: next, pet: archived, error: '' };
   }
-  function toggleProvider(state, providerId, now = Date.now()) {
+  function toggleProvider(state, providerId, now = Date.now(), reason = '') {
     const current = syncExpired(state, now);
+    if (!finiteNow(now)) return fail(current, 'No se pudo validar la hora actual.');
     const provider = (current.providers || []).find(function (p) { return p.id === providerId; });
     if (!provider) return fail(current, 'No se encontró el proveedor.');
     const updated = Object.assign({}, provider, { active: provider.active === false });
+    reason = clean(reason) || 'Proveedor suspendido por administración de la demostración.';
     let next = Object.assign({}, current, { providers: current.providers.map(function (p) { return p.id === providerId ? updated : p; }) });
     next = withAudit(next, updated.active ? 'PROVEEDOR_ACTIVADO' : 'PROVEEDOR_SUSPENDIDO', provider.id,
-      (updated.active ? 'Se activó a ' : 'Se suspendió a ') + provider.name + '.', now);
+      (updated.active ? 'Se activó a ' : 'Se suspendió a ') + provider.name + (updated.active ? '.' : ': ' + reason), now,
+      { actor: 'administrador (demo)', previousActive: provider.active !== false, newActive: updated.active, reason: updated.active ? '' : reason });
+    // Suspension is a single in-memory update: pending requests are rejected,
+    // while confirmed appointments remain visible for explicit follow-up.
+    (current.reservations || []).filter(function (r) { return r.providerId === providerId; }).forEach(function (r) {
+      if (!updated.active && r.status === 'PENDIENTE') {
+        const rejected = Object.assign({}, r, { status: 'RECHAZADA', reason: reason, updatedAt: Number(now) });
+        next = Object.assign({}, next, { reservations: next.reservations.map(function (item) { return item.id === r.id ? rejected : item; }) });
+        next = withAudit(next, 'SOLICITUD_RECHAZADA', r.id,
+          'La administración rechazó la solicitud para ' + r.petName + ': ' + reason, now,
+          { actor: 'administrador (demo)', previousStatus: 'PENDIENTE', newStatus: 'RECHAZADA', reason: reason });
+      } else if (!updated.active && r.status === 'CONFIRMADA') {
+        const flagged = Object.assign({}, r, {
+          providerSuspended: true, providerSuspensionReason: reason, providerSuspendedAt: Number(now), updatedAt: Number(now)
+        });
+        next = Object.assign({}, next, { reservations: next.reservations.map(function (item) { return item.id === r.id ? flagged : item; }) });
+        next = withAudit(next, 'RESERVA_CON_ALERTA', r.id,
+          'La reserva confirmada para ' + r.petName + ' se conserva y requiere seguimiento: ' + reason, now,
+          { actor: 'administrador (demo)', previousStatus: 'CONFIRMADA', newStatus: 'CONFIRMADA', reason: reason });
+      } else if (updated.active && r.providerSuspended) {
+        const cleared = Object.assign({}, r, { providerSuspended: false, providerSuspensionReason: '', updatedAt: Number(now) });
+        next = Object.assign({}, next, { reservations: next.reservations.map(function (item) { return item.id === r.id ? cleared : item; }) });
+        next = withAudit(next, 'ALERTA_PROVEEDOR_RETIRADA', r.id,
+          'Se retiró la alerta de suspensión de la reserva para ' + r.petName + ' al reactivar al proveedor.', now,
+          { actor: 'administrador (demo)', previousStatus: r.status, newStatus: r.status });
+      }
+    });
     return { ok: true, state: next, provider: updated, error: '' };
   }
 

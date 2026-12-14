@@ -94,12 +94,74 @@ test('Provider suspension prevents new requests and confirmation without cancell
   const a = request(); const confirmed = M.decideReservation(a.state, a.reservation.id, 'confirm', '', NOW);
   const suspended = M.toggleProvider(confirmed.state, 'p1', NOW);
   assert.equal(suspended.state.reservations[0].status, 'CONFIRMADA');
+  assert.equal(suspended.state.reservations[0].providerSuspended, true);
   assert.equal(request(suspended.state, { time: '11:00' }).ok, false);
   assert.equal(M.slotsForDate('grooming', TOMORROW, suspended.state, NOW).every(s => !s.available), true);
   const pendingSuspended = M.toggleProvider(a.state, 'p1', NOW);
+  assert.equal(pendingSuspended.state.reservations[0].status, 'RECHAZADA');
+  assert.match(pendingSuspended.state.reservations[0].reason, /administración/);
   assert.equal(M.decideReservation(pendingSuspended.state, a.reservation.id, 'confirm', '', NOW + 1).ok, false);
   const activated = M.toggleProvider(suspended.state, 'p1', NOW);
+  assert.equal(activated.state.reservations[0].providerSuspended, false);
   assert.equal(request(activated.state, { time: '11:00' }).ok, true);
+});
+
+test('Suspended providers and paused services are omitted from every catalogue query', () => {
+  const paused = { ...init(), serviceOverrides: { walk: { active: false } } };
+  assert.equal(M.filterServices({}, paused).some(s => s.id === 'walk'), false);
+  assert.deepEqual(M.filterServices({ query: 'paseo' }, paused), []);
+  const suspended = M.toggleProvider(paused, 'p1', NOW);
+  assert.deepEqual(M.filterServices({}, suspended.state).map(s => s.id), ['care', 'veterinary']);
+  assert.deepEqual(M.filterServices({ category: 'grooming' }, suspended.state), []);
+  const activated = M.toggleProvider(suspended.state, 'p1', NOW + 1);
+  assert.equal(M.filterServices({}, activated.state).length, 5);
+});
+
+test('Suspension applies administrative transitions atomically in the model without reopening history', () => {
+  const first = request();
+  const confirmed = M.decideReservation(first.state, first.reservation.id, 'confirm', '', NOW);
+  const pending = request(confirmed.state, { time: '11:00' });
+  const otherProvider = request(pending.state, { serviceId: 'walk' });
+  const original = freeze(otherProvider.state);
+  const before = JSON.stringify(original);
+  const reason = 'Revisión administrativa de la información del proveedor.';
+  const suspended = M.toggleProvider(original, 'p1', NOW + 1, reason);
+  assert.equal(suspended.ok, true);
+  assert.equal(JSON.stringify(original), before);
+  const storedConfirmed = suspended.state.reservations.find(r => r.id === first.reservation.id);
+  const storedPending = suspended.state.reservations.find(r => r.id === pending.reservation.id);
+  assert.equal(storedConfirmed.status, 'CONFIRMADA');
+  assert.equal(storedConfirmed.providerSuspensionReason, reason);
+  assert.equal(storedConfirmed.providerSuspendedAt, NOW + 1);
+  assert.equal(storedPending.status, 'RECHAZADA');
+  assert.equal(storedPending.reason, reason);
+  assert.equal(suspended.state.reservations.find(r => r.id === otherProvider.reservation.id).status, 'PENDIENTE');
+  const rejectionEvent = suspended.state.audit.find(e => e.entityId === pending.reservation.id && e.type === 'SOLICITUD_RECHAZADA');
+  assert.equal(rejectionEvent.previousStatus, 'PENDIENTE');
+  assert.equal(rejectionEvent.newStatus, 'RECHAZADA');
+  assert.equal(rejectionEvent.reason, reason);
+  assert.equal(rejectionEvent.actor, 'administrador (demo)');
+  const activated = M.toggleProvider(suspended.state, 'p1', NOW + 2);
+  assert.equal(activated.state.reservations.find(r => r.id === pending.reservation.id).status, 'RECHAZADA');
+  assert.equal(activated.state.reservations.find(r => r.id === first.reservation.id).providerSuspended, false);
+  assert.equal(request(activated.state, { time: '11:00' }).ok, true);
+  assert.equal(request(activated.state).ok, false);
+  assert.ok(activated.state.audit.some(e => e.type === 'ALERTA_PROVEEDOR_RETIRADA'));
+});
+
+test('Accepted service conditions are an independent snapshot preserved after catalogue edits', () => {
+  const conditions = ['Condición acordada al reservar.'];
+  const state = { ...init(), serviceOverrides: { grooming: { conditions } } };
+  const a = request(state);
+  assert.equal(a.ok, true);
+  assert.deepEqual(a.reservation.conditions, conditions);
+  assert.notEqual(a.reservation.conditions, conditions);
+  conditions[0] = 'Condición posterior.';
+  conditions.push('Una condición adicional.');
+  assert.deepEqual(a.reservation.conditions, ['Condición acordada al reservar.']);
+  const confirmed = M.decideReservation(a.state, a.reservation.id, 'confirm', '', NOW + 1);
+  const cancelled = M.cancelReservation(confirmed.state, a.reservation.id, 'Cambio de planes', NOW + 2);
+  assert.deepEqual(cancelled.reservation.conditions, ['Condición acordada al reservar.']);
 });
 
 test('Reject reasons, completion time and terminal states are enforced', () => {
