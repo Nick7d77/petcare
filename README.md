@@ -1,118 +1,108 @@
-# PetCare
+# PetCare · Versión 4.2
 
-Prototipo académico de servicios para mascotas desarrollado con HTML, CSS y JavaScript para la actividad 4. Conserva la temática, Arial, la jerarquía y los estados de la actividad 2. El wireframe original usa grises; el acabado verde corresponde a la evolución web existente.
+MVP académico de servicios para mascotas desarrollado con HTML, CSS y JavaScript. Esta etapa aplica **Kanban a la mejora del sitio existente**: búsqueda por fecha, reintentos idempotentes locales y cancelación desde el proveedor de demostración. Conserva la temática, Arial, la jerarquía y los estados de la Actividad 2. El wireframe original usa grises; el acabado verde corresponde a la evolución web existente.
 
-Este repositorio publica los archivos web desde la raíz. El ZIP descargable organiza el código en `dist/` e incluye sus propias instrucciones.
+- [Sitio web](https://nick7d77.github.io/petcare/)
+- [Tablero Kanban local](agilidad.html)
+- [GitHub Issues: incidencias y evidencias compartidas](https://github.com/Nick7d77/petcare/issues)
+- [Repositorio con el código vigente](https://github.com/Nick7d77/petcare)
+- [Documentación del MVP](documentacion.html)
 
 ## Abrir el proyecto
 
-Utiliza el sitio público https://nick7d77.github.io/petcare/ o sirve la carpeta raíz por HTTP. Por ejemplo, desde la raíz: `python3 -m http.server 8000 --directory .`. Abre `http://localhost:8000`. No requiere paquetes ni compilación. Abrir con `file://` puede cambiar o limitar la persistencia según el navegador.
+Este repositorio publica los archivos web desde la raíz. Usa el sitio público o sirve la carpeta por HTTP; por ejemplo, desde la raíz: `python3 -m http.server 8000 --directory .`. Abre `http://localhost:8000`. No requiere paquetes ni compilación.
 
-Conserva juntos los archivos de la raíz del repositorio. Los enlaces externos y el video alojado requieren conexión a Internet. Los datos se guardan en el navegador utilizado y pueden cambiar al abrir el proyecto desde otro origen, equipo o perfil.
+Conserva juntos los HTML, CSS, JavaScript y recursos visuales. Abrir mediante `file://` puede limitar o cambiar la persistencia; véase [MDN: localStorage](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage). Los enlaces externos y el video alojado requieren Internet. Los datos pertenecen al origen y perfil del navegador utilizado.
 
-La guía complementaria está en [guia.html](guia.html). También se puede abrir desde la sección **Proyecto** del sitio.
+## Mejoras de la versión 4.2
 
-## Funcionamiento
+| Mejora | Comportamiento y alcance | Seguimiento |
+| --- | --- | --- |
+| Buscar por fecha | Combina la fecha con los demás filtros mediante AND y muestra servicios con alguna franja elegible. Considera duración, ocupación, proveedor activo y anticipación mínima de 24 horas. La fecha pasa al detalle; cambiarla en la búsqueda descarta un borrador anterior. | [#1](https://github.com/Nick7d77/petcare/issues/1) |
+| Reintentar una solicitud | El borrador conserva su operación mientras sus datos no cambian. El modelo devuelve la misma reserva y su estado actual al repetir una operación idéntica, sin otro registro ni evento de creación. Una operación con datos diferentes se rechaza; el botón se deshabilita durante el envío. | [#2](https://github.com/Nick7d77/petcare/issues/2) |
+| Cancelar desde el proveedor | El proveedor seleccionado puede cancelar una pendiente o confirmada de su propia agenda, con confirmación, motivo y al menos 2 horas de anticipación. Se conserva quién canceló, el motivo y la transición. | [#3](https://github.com/Nick7d77/petcare/issues/3) |
+| Visualizar el trabajo | El tablero local permite practicar estados, límites de trabajo y bloqueos, con enlaces a las incidencias compartidas. | [#4](https://github.com/Nick7d77/petcare/issues/4) |
 
-- Catálogo con seis servicios de demostración y filtros combinables.
-- Detalle del servicio con condiciones, duración y datos de ejemplo.
-- Registro, edición y archivo de mascotas de prueba.
-- Solicitud de reserva, revisión de datos y envío con estado pendiente.
-- Confirmación o rechazo por el perfil de demostración del proveedor.
-- Antelación mínima de 24 horas para solicitar; vencimiento de solicitudes pendientes a las 12 horas.
-- Cancelación con motivo cuando faltan al menos 2 horas para el inicio.
-- Cierre mediante la acción del proveedor **Marcar realizada**, disponible solo cuando finaliza toda la duración programada del servicio.
-- Gestión de proveedores desde el perfil de administración de demostración e historial de eventos locales.
+Una fecha inválida o sin disponibilidad no produce coincidencias. La operación idempotente se guarda junto con la reserva; los registros anteriores sin `operationId` son compatibles. Esta garantía depende del estado local conservado: borrar datos elimina esa relación. No implementa exclusión concurrente entre pestañas, dispositivos o servidores. La sincronización visual entre pestañas no constituye una transacción.
 
-Los precios, proveedores, zonas y disponibilidad son datos ficticios para demostrar el recorrido. Las horas se interpretan en `America/Bogota`.
+## Funcionamiento conservado
+
+- Seis servicios ficticios; precio en COP, duración, condiciones, especies y tamaños visibles.
+- Registro, edición y archivo de mascotas; compatibilidad de especie y tamaño.
+- Revisión antes de enviar; el envío crea `PENDIENTE`, nunca una confirmación automática.
+- Anticipación mínima de 24 horas; el proveedor debe decidir antes de cumplir 12 horas desde el envío.
+- Una cita por proveedor, considerando solapamientos entre sus servicios. Rechazo, cancelación y vencimiento liberan capacidad.
+- Cancelación del propietario y del proveedor correspondiente con al menos 2 horas de margen, incluido el límite exacto.
+- Cierre `REALIZADA` únicamente desde una confirmada y después de terminar toda su duración.
+- Historial, datos acordados y condiciones aceptadas conservados en cada reserva.
+
+Las horas se interpretan en `America/Bogota`. El vencimiento se evalúa al cargar, interactuar y revisar periódicamente la página abierta; no hay un proceso de servidor con el navegador cerrado.
+
+### Antecedente: versión 4.1
+
+La 4.1 ya excluía oferta pausada o de proveedores suspendidos, rechazaba pendientes durante la suspensión y conservaba confirmadas con alerta; además, guardaba una copia independiente de las condiciones aceptadas. **Son mejoras anteriores mantenidas como regresión**, no entregas nuevas de esta etapa. La base documentada tenía 15 pruebas del modelo aprobadas.
+
+## Aplicación de Kanban
+
+La planificación original propuso Scrum para el MVP completo. Esta etapa elige Kanban para mejoras acotadas del sitio existente, con criterios explícitos y verificación antes de cerrar. Esta adaptación no acredita la ejecución de sprints anteriores.
+
+El [tablero](agilidad.html) usa **Por hacer → Lista → En desarrollo → Verificación → Hecho**. Sus límites iniciales son **1 en desarrollo, 1 en verificación y 2 en total iniciado**. Una tarjeta bloqueada sigue contando y debe desbloquearse antes de moverla. Son políticas del proyecto, revisables según capacidad, no límites universales. La referencia metodológica es [The Kanban Guide, edición 2025.5](https://kanbanguides.org/the-kanban-guide/2025.5/).
+
+El tablero guarda movimientos solo en este navegador. No está sincronizado con GitHub ni cambia sus incidencias. Su semilla no representa reuniones, tiempos de ciclo o transiciones históricas. [GitHub Issues](https://github.com/Nick7d77/petcare/issues) conserva el registro compartido de cada cambio y su evidencia.
+
+- [#5 · Pruebas con usuarios](https://github.com/Nick7d77/petcare/issues/5): **pendiente**; faltan sesiones reales, observaciones y mejoras basadas en ellas.
+- [#6 · Reuniones del equipo](https://github.com/Nick7d77/petcare/issues/6): **pendiente**; faltan encuentros realizados y actas con participantes, decisiones y tarjetas revisadas.
+
+Una plantilla, una prueba automática o mover una tarjeta no acredita esas actividades. La revisión diaria propuesta debe registrar lo que realmente acuerde el equipo.
 
 ## Organización y edición
 
 | Archivo | Responsabilidad |
 | --- | --- |
-| `index.html` | Estructura de la página, navegación y carga de recursos. |
-| `styles.css` | Identidad visual, componentes, estados y adaptación de pantalla. |
-| `app.js` | Vistas, eventos de interfaz, recorridos y lectura/escritura de `localStorage`. |
-| `model.js` | Datos y reglas del negocio, sin depender de la presentación o del almacenamiento. |
-| `config.js` | Configuración del video de apoyo y de la futura sustentación del equipo. |
-| `assets.js` | Recursos visuales del sitio. |
-| `guia.html` | Guía de pruebas, publicación, grabación y entrega. |
-| `tests/model.test.cjs` | Pruebas automatizadas de las reglas del modelo. |
+| `index.html`, `styles.css` | Estructura, navegación, presentación y adaptación del MVP. |
+| `app.js` | Vistas, eventos, borrador y lectura/escritura de `localStorage`. |
+| `model.js` | Catálogo y reglas independientes de la interfaz. |
+| `agilidad.html`, `agilidad.css`, `kanban.js` | Tablero local, controles y políticas de WIP. |
+| `documentacion.html` | Alcance, flujos, Journey, versiones y validación. |
+| `config.js`, `assets.js` | Configuración del video y recursos visuales. |
+| `tests/model.test.cjs` | Regresión automatizada del modelo de reservas. |
+| `tests/kanban.test.cjs` | Casos automatizados del tablero; resultados documentados por separado. |
+| `guia.html` | Guía histórica de la versión 4.1. |
 
-La paleta principal utiliza `#0E665C`, `#183B3C` y `#F6F7F5`, con tipografía Arial. Edita el CSS para cambiar la presentación. Modifica los datos y las reglas en `model.js`, y los eventos o las vistas en `app.js`.
+La paleta utiliza `#0E665C`, `#183B3C` y `#F6F7F5`, con Arial. **Reiniciar datos de demostración** elimina las reservas y mascotas locales; restablecer las tarjetas afecta solo la simulación Kanban.
 
-Después de editar, recarga el sitio y prueba el recorrido afectado. La sección **Proyecto** permite reiniciar los datos de demostración; esa acción elimina los cambios guardados en ese navegador y restaura los datos iniciales.
+## Pruebas y evidencia
 
-## Pruebas
+### Modelo de reservas: resultado actual
 
-Se ejecutaron **15 pruebas del modelo y todas aprobaron**. Para repetirlas, instala Node.js y ejecuta desde la raíz del código fuente:
+**27 de 27 pruebas aprobadas, 0 fallos**, ejecutadas con Node.js **v24.24.0**. Se conservan las 15 anteriores y se añaden 12 escenarios. Antes de implementar las mejoras, los 12 nuevos escenarios fallaron; después, la ejecución completa aprobó.
 
 ```sh
 node tests/model.test.cjs
 ```
 
-No se necesitan paquetes externos. Node.js solo es necesario para estas pruebas; no es un requisito para abrir ni publicar el sitio estático.
+Las nuevas pruebas cubren fecha y filtros AND, límite exacto de 24 horas, ocupación total y duración, liberación de capacidad, reintentos después de serializar, cambios de datos, reservas terminales, validación del identificador y cancelación por actor. También comprueban el límite exacto de 2 horas, motivos obligatorios, rechazo de proveedores ajenos e inmutabilidad. Node.js solo se necesita para estas pruebas; el sitio estático funciona sin instalarlo.
 
-Las pruebas cubren:
+### Interfaz 4.2: verificación pendiente de registrar
 
-1. Fechas de Bogotá y validación estricta de fecha y hora.
-2. Antelación mínima de 24 horas, incluido el límite exacto.
-3. Vencimiento exacto a las 12 horas sin modificar el estado original.
-4. Cancelación con al menos 2 horas de margen y motivo obligatorio.
-5. Conflictos de horario entre servicios del mismo proveedor.
-6. Liberación de disponibilidad al vencer o cancelar.
-7. Compatibilidad de mascota, condiciones y horarios admitidos.
-8. Combinación de filtros y búsqueda sin diferencias por acentos.
-9. Suspensión de proveedores y conservación de citas ya confirmadas.
-10. Motivo de rechazo, fin de la duración programada y estados terminales.
-11. Archivo de mascotas con conservación del historial.
-12. Inmutabilidad y conservación de los datos de una reserva frente a ediciones posteriores.
-13. Exclusión de oferta pausada o de proveedores suspendidos.
-14. Rechazo administrativo de pendientes, alerta de confirmadas y reactivación sin reabrir historia.
-15. Copia independiente de las condiciones aceptadas.
+La integración se revisó mediante lectura de código. Falta incorporar la ejecución en navegador de esta versión: continuidad de fecha y borrador, envío repetido, cancelación del proveedor, regresión y adaptación. No se atribuyen a la 4.2 las pruebas de interfaz de una publicación anterior.
 
-Estas pruebas validan reglas del modelo. Se verificó en navegador el recorrido de solicitud, persistencia, confirmación, suspensión/reactivación y cancelación, además de marcos de 360, 768 y 1440 px. La revisión completa de teclado, accesibilidad, otros navegadores y usabilidad con participantes sigue pendiente.
+Como antecedente, la **4.1** registró el recorrido de solicitud, persistencia, confirmación, suspensión/reactivación y cancelación, además de marcos de 360, 768 y 1440 px. Esa evidencia histórica no sustituye la comprobación de las nuevas pantallas ni una evaluación completa de accesibilidad.
 
-## Video y documentación
+### Validación con personas: pendiente
 
-La sección **Proyecto** incluye un video MP4 de **4:24**, con 19 escenas de capturas reales y textos explicativos, sin voz. Expone el recorrido funcional, las decisiones de diseño, la aplicación de Design Thinking y las mejoras técnicas. Se identifica como montaje visual y mantiene pendientes las pruebas con participantes y la sustentación propia del equipo.
+La [plantilla de usabilidad de la 4.1](PetCare_Plantilla_Usabilidad.csv) propone tareas para cinco propietarios y dos proveedores; sus resultados siguen vacíos. Se debe incorporar la búsqueda por fecha y la cancelación del proveedor, ejecutar las sesiones y enlazar observaciones, incidencias, cambios y repetición en [#5](https://github.com/Nick7d77/petcare/issues/5).
 
-`config.js` usa `videoFile` para mostrar este recurso. Si el equipo publica su presentación en YouTube, puede añadir la URL real a `videoUrl`; ese enlace tiene prioridad en el reproductor. El paquete de código usa el MP4 alojado para evitar duplicar el archivo grande. El paquete de publicación sí incluye el MP4.
+## Video, guía y publicación
 
-- [Documentación técnica del MVP](documentacion.html): alcance, flujo, Journey, estilos, backlog y resultados técnicos.
-- [Transcripción del video](PetCare_Video_Transcripcion.md): tiempos, textos explicativos y guion ampliado para narración.
-- [Plantilla de usabilidad](PetCare_Plantilla_Usabilidad.csv): tareas para cinco propietarios y dos proveedores, sin resultados inventados.
+La sección **Proyecto** conserva el MP4 de **4:24 de la versión 4.1**, un montaje con capturas y textos, sin voz. Su [transcripción](PetCare_Video_Transcripcion.md) y la [guía](guia.html) son antecedentes. No muestran las mejoras de la 4.2 ni acreditan la sustentación o las pruebas humanas del equipo.
 
-El informe académico completo se entrega por separado en Word y PDF. La guía de entrega explica cómo completar la validación humana y la sustentación.
+`config.js` permite indicar una presentación real mediante `videoUrl`, con prioridad sobre `videoFile`. La sustentación actualizada debe mostrar la versión vigente y explicar sus decisiones y resultados reales.
 
-## Publicación gratuita
+Para consultar o publicar esta versión, utiliza el [repositorio vigente](https://github.com/Nick7d77/petcare) y sus archivos de raíz. Los ZIP de la Actividad 4 corresponden a material anterior y no son la fuente de esta actualización. La URL de entrega es [https://nick7d77.github.io/petcare/](https://nick7d77.github.io/petcare/); comprueba acceso y versión publicada antes de entregar. Consulta la [documentación oficial de GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site) para publicar.
 
-Para la entrega al docente, utiliza la URL pública asignada por el alojamiento del equipo y comprueba su acceso desde una ventana privada. GitHub Pages utiliza direcciones bajo `github.io`; Cloudflare Pages utiliza `pages.dev`. Conserva la cuenta del alojamiento para administrar actualizaciones y el enlace del video.
+## Límites y entrega académica
 
-Los paquetes tienen propósitos distintos:
+La persistencia está en `localStorage`. No hay base de datos compartida, autenticación de servidor, control de acceso real, pagos, correos ni reservas comerciales. El selector de roles representa recorridos de demostración. Se usan datos ficticios y no se contacta a proveedores reales.
 
-- **`PetCare_Actividad_4.zip`**: paquete de publicación, con `index.html` en la raíz. Se puede cargar mediante **Direct Upload** de Cloudflare Pages o descomprimir y subir su contenido.
-- **`petcare_codigo_fuente.zip`**: código organizado con la guía y las pruebas para estudiar, editar y conservar el proyecto.
-
-También puedes publicar el contenido de la raíz del repositorio directamente. No subas solamente `index.html`: necesita sus archivos CSS y JavaScript. La publicación en Cloudflare Pages la realiza el equipo desde su cuenta; no se afirma que ya exista un despliegue allí.
-
-La [guía de publicación](guia.html#hosting) explica Cloudflare Pages y compara GitHub Pages y Netlify. En GitHub Free, Pages requiere un repositorio público. El equipo puede usar ramas y solicitudes de incorporación para conservar evidencia de sus aportes.
-
-Documentación oficial:
-
-- [Cloudflare Pages: Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/)
-- [Cloudflare Pages: límites](https://developers.cloudflare.com/pages/platform/limits/)
-- [GitHub Pages: crear un sitio](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site)
-- [Netlify: planes](https://www.netlify.com/pricing/)
-- [YouTube: privacidad](https://support.google.com/youtube/answer/157177?hl=es)
-- [YouTube: inserción de videos](https://support.google.com/youtube/answer/171780?hl=es)
-
-## Límites de la demostración
-
-La persistencia está en `localStorage` de cada navegador. No existe base de datos compartida, sincronización entre dispositivos, autenticación de servidor ni control de acceso real. El cambio de rol demuestra los recorridos de cliente, proveedor y administración; no verifica identidades.
-
-No se procesan pagos, no se envían correos o mensajes y no se consulta disponibilidad comercial real. El prototipo no debe utilizarse para gestionar datos personales o reservas de producción. Usa datos ficticios durante la grabación y las pruebas.
-
-## Entrega académica
-
-El equipo debe entregar la URL pública del sitio y la URL de su video, con la grabación integrada dentro de PetCare. Completa los nombres y aportes reales de los integrantes. La bibliografía indicada en el enunciado se conserva en [la guía](guia.html#referencias), sin afirmar que se consultaron los textos íntegros.
+La entrega reúne el sitio mejorado, el documento académico de aplicación de Kanban y sus enlaces de evidencia. Deben completarse integrantes y aportes reales, actas y resultados humanos pendientes. El informe conserva referencias APA; las lecturas sugeridas que no se hayan consultado íntegramente no deben presentarse como fuentes analizadas.

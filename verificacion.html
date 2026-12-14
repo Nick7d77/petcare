@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Comprobación adaptable · PetCare</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#f6f7f5;color:#183b3c;font:16px/1.5 Arial,sans-serif}header{padding:20px;max-width:1120px;margin:auto}h1{font-size:1.6rem;margin:8px 0}.controls{display:flex;gap:12px;align-items:end;flex-wrap:wrap}label{display:block;font-weight:700}select,button,a.button{font:inherit;padding:10px 14px;min-height:44px;border:1px solid #0e665c;border-radius:8px;background:#fff;color:#0e665c}button{cursor:pointer}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #d18728;outline-offset:3px}output{display:block;padding:12px 0;font-weight:700}main{padding:0 20px 30px;overflow:auto}iframe{display:block;width:360px;height:800px;border:1px solid #708680;background:#fff}a{color:#0e665c}
+  </style>
+</head>
+<body>
+  <header><a href="agilidad.html">Volver al tablero</a><h1>Comprobación técnica en marcos</h1>
+    <p>Este recurso cambia el ancho de un marco del sitio. No emula un dispositivo físico ni acredita por sí solo accesibilidad o usabilidad.</p>
+    <div class="controls"><div><label for="screen">Página que se comprueba</label><select id="screen"><option value="index.html#/servicios">Catálogo de servicios</option><option value="agilidad.html">Tablero Kanban</option></select></div><button data-width="360">360 px</button><button data-width="768">768 px</button><button data-width="1440">1440 px</button><button id="measure">Medir ancho</button></div>
+    <output id="metrics" aria-live="polite">Esperando carga</output>
+  </header>
+  <main><iframe id="preview" src="index.html#/servicios" title="PetCare adaptable"></iframe></main>
+  <script>
+    const frame=document.getElementById('preview');
+    function measure(){try{const d=frame.contentDocument;const width=frame.contentWindow.innerWidth;const full=d.documentElement.scrollWidth;document.getElementById('metrics').textContent=`Marco: ${width} px. Documento: ${full} px. ${full<=width?'Sin desborde horizontal del documento.':'Se detectó desborde horizontal.'}`;}catch(e){document.getElementById('metrics').textContent='No se pudo medir este marco.';}}
+    document.querySelectorAll('[data-width]').forEach(b=>b.addEventListener('click',()=>{frame.style.width=b.dataset.width+'px';requestAnimationFrame(measure);}));
+    document.getElementById('screen').addEventListener('change',e=>{frame.src=e.target.value;});
+    document.getElementById('measure').addEventListener('click',measure);
+    frame.addEventListener('load',measure);
+  </script>
+</body></html>

@@ -209,6 +209,180 @@ test('Updates are immutable and reservation snapshots do not change after later 
   assert.equal(M.pets[0].name, 'Nala'); assert.equal(init().pets[0].name, 'Nala');
 });
 
+test('Date filtering combines with the catalogue criteria and rejects nonempty invalid dates', () => {
+  const filters = { date: TOMORROW, query: 'bano', category: 'grooming', species: 'Perro', zone: 'Norte', maxPrice: 45000 };
+  assert.deepEqual(M.filterServices(filters, init(), NOW).map(s => s.id), ['grooming']);
+  assert.deepEqual(M.filterServices({ ...filters, maxPrice: 44999 }, init(), NOW), []);
+  assert.deepEqual(M.filterServices({ ...filters, zone: 'Sur' }, init(), NOW), []);
+  for (const date of ['2026-02-30', 'not-a-date', ' ', false, 20261128]) {
+    assert.deepEqual(M.filterServices({ date }, init(), NOW), [], String(date));
+  }
+  for (const date of ['', null, undefined]) assert.equal(M.filterServices({ date }, init(), NOW).length, 6);
+  assert.equal(M.filterServices({ date: TOMORROW }, undefined, NOW).length, 6);
+  const suspended = M.toggleProvider(init(), 'p1', NOW);
+  assert.deepEqual(M.filterServices({ date: TOMORROW }, suspended.state, NOW).map(s => s.id), ['walk', 'care', 'veterinary']);
+});
+
+test('Date filtering retains the last slot at exactly 24 hours and excludes it one millisecond later', () => {
+  const lastSlotBoundary = M.startMs('2026-11-27', '16:00');
+  assert.equal(M.filterServices({ date: TOMORROW }, init(), lastSlotBoundary).length, 6);
+  assert.deepEqual(M.filterServices({ date: TOMORROW }, init(), lastSlotBoundary + 1), []);
+  assert.deepEqual(M.filterServices({ date: TOMORROW }, init(), NaN), []);
+});
+
+test('Date filtering excludes a fully occupied provider and restores capacity after cancellation or expiry', () => {
+  const date = '2026-11-29';
+  let state = init();
+  for (const time of ['09:00', '10:00', '11:00', '14:00', '15:00', '16:00']) {
+    const result = request(state, { date, time }); assert.equal(result.ok, true); state = result.state;
+  }
+  const original = freeze(state); const before = JSON.stringify(original);
+  assert.deepEqual(M.filterServices({ date }, original, NOW).map(s => s.id), ['walk', 'care', 'veterinary']);
+  assert.equal(M.filterServices({ date: '2026-11-30' }, original, NOW).length, 6);
+  const cancelled = M.cancelReservation(original, original.reservations[0].id, 'Liberar horario', NOW);
+  assert.equal(M.filterServices({ date }, cancelled.state, NOW).length, 6);
+  assert.equal(M.filterServices({ date }, original, NOW + 12 * H).length, 6);
+  assert.equal(JSON.stringify(original), before);
+});
+
+test('Date filtering accounts for service duration instead of treating a free start time as sufficient', () => {
+  const date = '2026-11-29';
+  let state = init();
+  for (const time of ['09:00', '10:00', '11:00', '15:00', '16:00']) {
+    const result = request(state, { date, time }); assert.equal(result.ok, true); state = result.state;
+  }
+  state = { ...state, serviceOverrides: { grooming: { duration: 120 } } };
+  const found = M.filterServices({ date, zone: 'Norte' }, state, NOW).map(s => s.id);
+  assert.deepEqual(found, ['cat-bath', 'nails']);
+});
+
+test('A persisted operation can be replayed with equivalent trimmed notes without creating another request or event', () => {
+  const payload = { operationId: 'reserve:one', notes: '  Necesita manejo suave.  ' };
+  const first = request(freeze(init()), payload);
+  assert.equal(first.ok, true); assert.equal(first.reused, false);
+  assert.equal(first.reservation.operationId, payload.operationId);
+  assert.equal(typeof first.reservation.requestFingerprint, 'string');
+  const persisted = freeze(JSON.parse(JSON.stringify(first.state)));
+  const before = JSON.stringify(persisted);
+  const replay = request(persisted, { ...payload, notes: 'Necesita manejo suave.' }, NOW + 1);
+  assert.equal(replay.ok, true); assert.equal(replay.reused, true);
+  assert.equal(replay.reservation.id, first.reservation.id);
+  assert.equal(replay.reservation.createdAt, first.reservation.createdAt);
+  assert.equal(replay.state.reservations.length, 1);
+  assert.equal(replay.state.audit.length, first.state.audit.length);
+  assert.equal(JSON.stringify(persisted), before);
+});
+
+test('Reusing an operation with changed booking data is rejected and a new operation still obeys capacity', () => {
+  const first = request(init(), { operationId: 'reserve-conflict' });
+  const before = JSON.stringify(first.state);
+  for (const changed of [
+    { serviceId: 'nails' }, { petId: 'milo' }, { date: '2026-11-29' },
+    { time: '10:00' }, { notes: 'Otras instrucciones' }, { accepted: false }
+  ]) {
+    const result = request(first.state, { operationId: 'reserve-conflict', ...changed });
+    assert.equal(result.ok, false); assert.match(result.error, /operación.*datos|datos.*operación/i);
+    assert.equal(JSON.stringify(result.state), before);
+  }
+  const duplicateSlot = request(first.state, { operationId: 'reserve-other' });
+  assert.equal(duplicateSlot.ok, false); assert.match(duplicateSlot.error, /horario/);
+  assert.equal(JSON.stringify(first.state), before);
+});
+
+test('Replaying a terminal request preserves its history even after pet archival and provider suspension', () => {
+  const first = request(init(), { operationId: 'historical-booking' });
+  const cancelled = M.cancelReservation(first.state, first.reservation.id, 'Cambio de planes', NOW);
+  const archived = M.archivePet(cancelled.state, 'nala', NOW);
+  const suspended = M.toggleProvider(archived.state, 'p1', NOW);
+  const original = freeze(suspended.state); const before = JSON.stringify(original);
+  const replay = request(original, { operationId: 'historical-booking' }, NOW + 48 * H);
+  assert.equal(replay.ok, true); assert.equal(replay.reused, true);
+  assert.equal(replay.reservation.id, first.reservation.id);
+  assert.equal(replay.reservation.status, 'CANCELADA');
+  assert.equal(JSON.stringify(replay.state), before);
+  assert.equal(request(original, { operationId: 'new-booking' }, NOW + 48 * H).ok, false);
+});
+
+test('An idempotent retry at expiry synchronizes the terminal status once without a second creation event', () => {
+  const payload = { operationId: 'expiring-booking', date: '2026-11-29' };
+  const first = request(init(), payload);
+  const expired = request(first.state, payload, NOW + 12 * H);
+  assert.equal(expired.ok, true); assert.equal(expired.reused, true);
+  assert.equal(expired.reservation.status, 'VENCIDA');
+  assert.equal(expired.reservation.id, first.reservation.id);
+  assert.equal(expired.state.reservations.length, 1);
+  assert.equal(expired.state.audit.filter(e => e.type === 'SOLICITUD_CREADA').length, 1);
+  assert.equal(expired.state.audit.filter(e => e.type === 'SOLICITUD_VENCIDA').length, 1);
+  const repeated = request(freeze(expired.state), payload, NOW + 13 * H);
+  assert.equal(repeated.ok, true); assert.equal(repeated.state.audit.length, expired.state.audit.length);
+  assert.equal(first.state.reservations[0].status, 'PENDIENTE');
+});
+
+test('Operation IDs have bounded types and length while requests without an ID and old records remain compatible', () => {
+  for (const operationId of [null, '', ' ', 10, {}, [], 'x'.repeat(129), 'bad/id', 'bad\nline', 'bad\n', 'x'.repeat(128) + '\n']) {
+    const state = init(); const result = request(state, { operationId });
+    assert.equal(result.ok, false); assert.equal(result.state.reservations.length, 0);
+    assert.equal(result.state.audit.length, 0);
+  }
+  assert.equal(request(init(), { operationId: 'x'.repeat(128) }).ok, true);
+  const legacy = request();
+  assert.equal(legacy.ok, true); assert.equal(legacy.reservation.operationId, undefined);
+  const next = request(legacy.state, { operationId: 'next-booking', time: '10:00' });
+  assert.equal(next.ok, true); assert.equal(next.state.version, 1); assert.equal(next.state.reservations.length, 2);
+  const failed = request(init(), { operationId: 'recoverable', accepted: false });
+  assert.equal(failed.ok, false);
+  assert.equal(request(failed.state, { operationId: 'recoverable' }).ok, true);
+});
+
+test('A provider can cancel its pending request immutably with an actor and transition audit', () => {
+  const first = request(); const original = freeze(first.state); const before = JSON.stringify(original);
+  const result = M.cancelReservation(original, first.reservation.id, '  No podré atender.  ', NOW, { role: 'provider', providerId: 'p1' });
+  assert.equal(result.ok, true); assert.equal(result.reservation.status, 'CANCELADA');
+  assert.equal(result.reservation.cancelledBy, 'provider');
+  assert.equal(result.reservation.cancellationActor, 'proveedor (demo)');
+  assert.equal(result.reservation.reason, 'No podré atender.');
+  const event = result.state.audit.find(e => e.type === 'RESERVA_CANCELADA');
+  assert.equal(event.actor, 'proveedor (demo)'); assert.equal(event.actorRole, 'provider'); assert.equal(event.actorProviderId, 'p1');
+  assert.equal(event.previousStatus, 'PENDIENTE'); assert.equal(event.newStatus, 'CANCELADA');
+  assert.equal(event.reason, 'No podré atender.');
+  assert.equal(JSON.stringify(original), before);
+  assert.equal(request(result.state).ok, true);
+});
+
+test('Cancellation rejects unsupported or unrelated actors while preserving the owner default', () => {
+  const first = request(); const before = JSON.stringify(first.state);
+  for (const actor of [null, 'provider', [], { role: 'admin' }, { role: 'provider' }, { role: 'provider', providerId: 'p2' }]) {
+    const result = M.cancelReservation(first.state, first.reservation.id, 'Cambio', NOW, actor);
+    assert.equal(result.ok, false); assert.equal(JSON.stringify(result.state), before);
+  }
+  const owner = M.cancelReservation(first.state, first.reservation.id, 'Cambio', NOW);
+  assert.equal(owner.ok, true); assert.equal(owner.reservation.cancelledBy, 'owner');
+  const event = owner.state.audit.find(e => e.type === 'RESERVA_CANCELADA');
+  assert.equal(event.actor, 'propietario (demo)'); assert.equal(event.previousStatus, 'PENDIENTE');
+  assert.equal(event.newStatus, 'CANCELADA'); assert.equal(event.reason, 'Cambio');
+});
+
+test('Provider cancellation respects the inclusive two-hour deadline, mandatory reason and terminal states', () => {
+  const first = request();
+  const confirmed = M.decideReservation(first.state, first.reservation.id, 'confirm', '', NOW);
+  const suspended = M.toggleProvider(confirmed.state, 'p1', NOW);
+  const cutoff = first.reservation.start - 2 * H;
+  const actor = { role: 'provider', providerId: 'p1' };
+  assert.equal(M.cancelReservation(suspended.state, first.reservation.id, 'Cambio', cutoff + 1, actor).ok, false);
+  assert.equal(M.cancelReservation(suspended.state, first.reservation.id, ' ', cutoff, actor).ok, false);
+  const cancelled = M.cancelReservation(suspended.state, first.reservation.id, 'Cambio', cutoff, actor);
+  assert.equal(cancelled.ok, true); assert.equal(cancelled.reservation.status, 'CANCELADA');
+  assert.equal(cancelled.state.audit.at(-1).previousStatus, 'CONFIRMADA');
+  const rejected = M.decideReservation(first.state, first.reservation.id, 'reject', 'No disponible', NOW);
+  const expired = M.syncExpired(first.state, NOW + 12 * H);
+  const completed = M.decideReservation(confirmed.state, first.reservation.id, 'complete', '', first.reservation.end);
+  for (const state of [cancelled.state, rejected.state, expired, completed.state]) {
+    const before = JSON.stringify(state);
+    assert.equal(M.cancelReservation(freeze(state), first.reservation.id, 'Cambio', cutoff, actor).ok, false);
+    assert.equal(JSON.stringify(state), before);
+  }
+});
+
 let failed = 0;
 for (const [name, fn] of tests) {
   try { fn(); console.log('PASS ' + name); }
@@ -216,3 +390,4 @@ for (const [name, fn] of tests) {
 }
 console.log(`\n${tests.length - failed}/${tests.length} tests passed.`);
 if (failed) process.exitCode = 1;
+

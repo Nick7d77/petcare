@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0E665C">
+  <meta name="description" content="Tablero académico Kanban de PetCare. Practica el flujo de trabajo, los límites de WIP y la gestión de bloqueos con seis mejoras del proyecto.">
+  <title>PetCare · Tablero ágil</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="agilidad.css">
+  <script src="kanban.js" defer></script>
+</head>
+<body class="agile-page">
+  <a class="skip-link" href="#main">Saltar al tablero</a>
+  <div class="demo-strip"><div class="agile-container agile-strip"><strong>Proyecto académico</strong><span>Tablero de práctica · Cambios guardados en este navegador</span></div></div>
+  <header class="site-header">
+    <div class="agile-container agile-header">
+      <a class="brand" href="./index.html" aria-label="PetCare, inicio"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><g fill="currentColor"><ellipse cx="24" cy="31" rx="11" ry="9"/><ellipse cx="11" cy="19" rx="4.5" ry="6" transform="rotate(-25 11 19)"/><ellipse cx="21" cy="12" rx="4.5" ry="6"/><ellipse cx="32" cy="14" rx="4.5" ry="6" transform="rotate(20 32 14)"/><ellipse cx="39" cy="24" rx="4" ry="5.5" transform="rotate(30 39 24)"/></g></svg></span><span>Pet<span class="brand-accent">Care</span></span></a>
+      <nav class="agile-nav" aria-label="Navegación del proyecto">
+        <a href="./index.html">Volver al sitio</a>
+        <a href="./index.html#/proyecto">El proyecto</a>
+        <a href="https://github.com/nick7d77/petcare/issues">Incidencias en GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <section class="agile-intro">
+      <div class="agile-container">
+        <span class="eyebrow">Mejora continua de PetCare</span>
+        <h1>El trabajo a la vista.</h1>
+        <p class="agile-lead">Organiza las mejoras, limita las tareas simultáneas y resuelve los bloqueos antes de iniciar más trabajo.</p>
+        <div class="agile-local-note"><strong>Simulación local.</strong> Este tablero guarda tus movimientos en este navegador. No está sincronizado con GitHub ni modifica sus incidencias. <a href="https://github.com/nick7d77/petcare/issues">GitHub Issues es el registro compartido del proyecto.</a></div>
+      </div>
+    </section>
+    <section class="agile-container agile-workspace" aria-labelledby="board-heading">
+      <div class="agile-board-heading">
+        <div><h2 id="board-heading">Tablero Kanban</h2><p id="board-help">Selecciona un estado y pulsa «Mover tarjeta». También puedes usar el teclado; no necesitas arrastrar.</p></div>
+        <div class="agile-wip" aria-label="Límite total de trabajo en progreso"><strong id="wip-total">0 / 2</strong><span>WIP actual · vista local</span></div>
+      </div>
+      <div class="agile-rules" aria-label="Reglas del tablero">
+        <span><strong>En desarrollo:</strong> máximo 1</span>
+        <span><strong>Verificación:</strong> máximo 1</span>
+        <span><strong>Bloqueados:</strong> siguen contando</span>
+      </div>
+      <p id="kanban-status" class="agile-status" role="status" aria-live="polite" aria-atomic="true">Preparando las tarjetas del proyecto…</p>
+      <p id="kanban-storage" class="agile-storage" hidden></p>
+      <div id="kanban-board" class="kanban-board" aria-describedby="board-help"></div>
+      <noscript><div class="agile-local-note"><h3>Activa JavaScript para practicar</h3><p>Los controles y la persistencia local del tablero requieren JavaScript. Puedes consultar directamente las seis incidencias y sus evidencias en <a href="https://github.com/nick7d77/petcare/issues">GitHub Issues</a>.</p></div></noscript>
+      <div class="agile-board-footer"><p>No se calculan tiempos de ciclo ni resultados históricos: esta vista muestra únicamente el estado local actual.</p><button id="kanban-reset" class="button button-small button-outline" type="button">Restablecer tarjetas iniciales</button></div>
+    </section>
+    <section class="agile-container agile-explanation" aria-labelledby="policies-heading">
+      <div class="agile-panel">
+        <span class="eyebrow">Acuerdos de trabajo</span><h2 id="policies-heading">Terminar antes de empezar más.</h2>
+        <ol>
+          <li><strong>Por hacer:</strong> trabajo identificado, todavía sin seleccionar.</li>
+          <li><strong>Lista:</strong> alcance y criterio de aceptación preparados.</li>
+          <li><strong>En desarrollo:</strong> tarea iniciada; ocupa una plaza de WIP.</li>
+          <li><strong>Verificación:</strong> comprobar los criterios y enlazar evidencia; también ocupa una plaza.</li>
+          <li><strong>Hecho:</strong> para las tarjetas técnicas #1 a #4, cambio verificado, publicado y con evidencia real enlazada. Las tarjetas #5 y #6 requieren registros de actividades realizadas con personas. Si se reabre hacia un estado activo, vuelve a necesitar capacidad disponible.</li>
+        </ol>
+        <p class="small muted">Para cambiar el estado de una tarjeta bloqueada, primero retira su bloqueo. Anota una razón concreta para que el siguiente paso sea claro.</p>
+      </div>
+      <div class="agile-panel">
+        <span class="eyebrow">Evidencia del proyecto</span><h2>Lo técnico y lo humano.</h2>
+        <p>Las incidencias #1 a #4 organizan cambios de software y su comprobación técnica. Las incidencias #5 y #6 requieren sesiones con usuarios y reuniones del equipo, respectivamente.</p>
+        <p>Mover una tarjeta en esta simulación no acredita una actividad realizada. Para documentar una sesión se necesitan sus participantes reales, observaciones y acuerdos. Las evidencias se registran en la incidencia correspondiente.</p>
+        <p class="small muted">La semilla de este tablero no contiene fechas de trabajo, participantes ni transiciones históricas. Al restablecerla solo se reemplaza la simulación Kanban de este navegador.</p>
+        <div class="button-row"><a class="button button-small button-outline" href="verificacion.html">Revisar tamaños de pantalla</a><a class="button button-small button-outline" href="evidencias.md">Consultar evidencias</a><a class="button button-small button-outline" href="https://github.com/nick7d77/petcare">Consultar el repositorio</a></div>
+      </div>
+    </section>
+  </main>
+  <footer class="agile-footer"><div class="agile-container"><span>PetCare · Aplicación de metodologías ágiles</span><a href="./index.html">Volver a PetCare</a></div></footer>
+</body>
+</html>

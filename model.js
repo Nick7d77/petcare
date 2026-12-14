@@ -126,17 +126,21 @@
     result.active = result.active !== false && result.providerActive;
     return result;
   }
-  function filterServices(filters = {}, state) {
+  function filterServices(filters = {}, state, now = Date.now()) {
     const query = normalize(filters.query);
     function selected(value) { return value != null && value !== '' && !['all', 'todos', 'todas'].includes(normalize(value)); }
     const hasMax = filters.maxPrice !== '' && filters.maxPrice != null && Number.isFinite(Number(filters.maxPrice));
-    return services.map(function (s) { return serviceFor(s.id, state); }).filter(function (s) {
+    const hasDate = filters.date != null && filters.date !== '';
+    if (hasDate && (typeof filters.date !== 'string' || !Number.isFinite(startMs(filters.date, '09:00')))) return [];
+    const current = state || getInitialState(now);
+    return services.map(function (s) { return serviceFor(s.id, current); }).filter(function (s) {
       if (!s.active) return false;
       if (selected(filters.category) && s.category !== filters.category) return false;
       if (selected(filters.species) && !s.species.includes(filters.species)) return false;
       if (selected(filters.zone) && s.zone !== filters.zone) return false;
       if (hasMax && s.price > Number(filters.maxPrice)) return false;
       if (query && !normalize([s.name, s.description, s.provider, s.zone].join(' ')).includes(query)) return false;
+      if (hasDate && !slotsForDate(s.id, filters.date, current, now).some(function (slot) { return slot.available; })) return false;
       return true;
     });
   }
@@ -179,6 +183,29 @@
     const current = syncExpired(state, now);
     if (!finiteNow(now)) return fail(current, 'No se pudo validar la hora actual.');
     input = input || {};
+    const hasOperation = input.operationId !== undefined;
+    let fingerprint;
+    if (hasOperation) {
+      if (typeof input.operationId !== 'string' || input.operationId.length > 128 ||
+          !/^[A-Za-z0-9]/.test(input.operationId) || /[^A-Za-z0-9._:-]/.test(input.operationId)) {
+        return fail(current, 'El identificador de la operación debe tener entre 1 y 128 caracteres y usar letras, números, puntos, guiones o dos puntos.');
+      }
+      // This is canonical local request data, not a security hash or a distributed lock.
+      fingerprint = JSON.stringify([
+        typeof input.serviceId === 'string' ? input.serviceId : null,
+        typeof input.petId === 'string' ? input.petId : null,
+        typeof input.date === 'string' ? input.date : null,
+        typeof input.time === 'string' ? input.time : null,
+        clean(input.notes), input.accepted === true
+      ]);
+      const existing = (current.reservations || []).find(function (r) { return r.operationId === input.operationId; });
+      if (existing) {
+        if (existing.requestFingerprint !== fingerprint) {
+          return fail(current, 'Esta operación ya fue utilizada con otros datos. Inicia una nueva solicitud para modificarlos.');
+        }
+        return { ok: true, state: current, reservation: existing, error: '', reused: true };
+      }
+    }
     const service = serviceFor(input.serviceId, current);
     if (!service) return fail(current, 'Selecciona un servicio válido.');
     const pet = (current.pets || []).find(function (p) { return p.id === input.petId && !p.archived; });
@@ -202,14 +229,18 @@
       createdAt: Number(now), expiresAt: Number(now) + 12 * HOUR, updatedAt: Number(now),
       notes: notes, accepted: true, status: 'PENDIENTE', reason: ''
     };
+    if (hasOperation) {
+      reservation.operationId = input.operationId;
+      reservation.requestFingerprint = fingerprint;
+    }
     let next = Object.assign({}, current, { reservations: (current.reservations || []).concat(reservation) });
     next = withAudit(next, 'SOLICITUD_CREADA', reservation.id, 'Solicitud de ' + reservation.serviceName + ' para ' + reservation.petName + '.', now);
-    return { ok: true, state: next, reservation: reservation, error: '' };
+    return { ok: true, state: next, reservation: reservation, error: '', reused: false };
   }
-  function updateReservation(state, reservation, changes, type, message, now) {
+  function updateReservation(state, reservation, changes, type, message, now, details = {}) {
     const updated = Object.assign({}, reservation, changes, { updatedAt: Number(now) });
     let next = Object.assign({}, state, { reservations: state.reservations.map(function (r) { return r.id === updated.id ? updated : r; }) });
-    next = withAudit(next, type, reservation.id, message, now);
+    next = withAudit(next, type, reservation.id, message, now, details);
     return { ok: true, state: next, reservation: updated, error: '' };
   }
   function decideReservation(state, reservationId, decision, reason, now = Date.now()) {
@@ -239,16 +270,28 @@
     if (conflict) return fail(current, 'El proveedor tiene otra solicitud o reserva que se cruza con este horario.');
     return updateReservation(current, reservation, { status: 'CONFIRMADA', reason: '' }, 'SOLICITUD_CONFIRMADA', 'Se confirmó el servicio para ' + reservation.petName + '.', now);
   }
-  function cancelReservation(state, reservationId, reason, now = Date.now()) {
+  function cancelReservation(state, reservationId, reason, now = Date.now(), actor = { role: 'owner' }) {
     const current = syncExpired(state, now);
     if (!finiteNow(now)) return fail(current, 'No se pudo validar la hora actual.');
     const reservation = (current.reservations || []).find(function (r) { return r.id === reservationId; });
     if (!reservation) return fail(current, 'No se encontró la reserva.');
+    if (!actor || typeof actor !== 'object' || Array.isArray(actor) || !['owner', 'provider'].includes(actor.role)) {
+      return fail(current, 'Solo el propietario o el proveedor del servicio pueden cancelar esta reserva.');
+    }
+    if (actor.role === 'provider' && actor.providerId !== reservation.providerId) {
+      return fail(current, 'El proveedor seleccionado no corresponde a esta reserva.');
+    }
     if (!ACTIVE.has(reservation.status)) return fail(current, 'Solo puedes cancelar solicitudes pendientes o reservas confirmadas.');
     reason = clean(reason);
     if (!reason) return fail(current, 'Indica el motivo de la cancelación.');
     if (reservation.start - Number(now) < 2 * HOUR) return fail(current, 'La cancelación debe realizarse con al menos 2 horas de anticipación.');
-    return updateReservation(current, reservation, { status: 'CANCELADA', reason: reason, cancelledAt: Number(now) }, 'RESERVA_CANCELADA', 'Se canceló el servicio para ' + reservation.petName + ': ' + reason, now);
+    const actorLabel = actor.role === 'provider' ? 'proveedor (demo)' : 'propietario (demo)';
+    return updateReservation(current, reservation, {
+      status: 'CANCELADA', reason: reason, cancelledAt: Number(now), cancelledBy: actor.role, cancellationActor: actorLabel
+    }, 'RESERVA_CANCELADA', 'Se canceló el servicio para ' + reservation.petName + ': ' + reason, now, {
+      actor: actorLabel, actorRole: actor.role, actorProviderId: actor.role === 'provider' ? actor.providerId : null,
+      previousStatus: reservation.status, newStatus: 'CANCELADA', reason: reason
+    });
   }
   function savePet(state, input, now = Date.now()) {
     const current = syncExpired(state, now);
@@ -329,3 +372,4 @@
     archivePet: archivePet, toggleProvider: toggleProvider
   };
 });
+
